@@ -51,6 +51,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .house .slot{opacity:0;transition:opacity .4s}.house.built .slot{opacity:0}
 .fig .pop{animation:drop .7s cubic-bezier(.3,1.6,.5,1) both}
 .fig .bob{animation:bob 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.fig .wander{transform-origin:0 0;transform-box:view-box}
 .fig text{font:700 18px var(--font);fill:#fff}
 .walker{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:4}
 .walker svg{width:100%;height:100%;display:block;overflow:visible}
@@ -283,8 +284,9 @@ function drawHouses() {
 
 /* ---------- Figuren ---------- */
 /* Auf der Startfolie stehen die Figuren auf festen Plätzen (3 × 10), damit 30 Namen lesbar bleiben.
-   Während Kapitel 1 stehen sie noch in der Stadt. Beim Wechsel zu Kapitel 2 fliegt der Leuchtturm in die Stadt,
-   dann gehen sie hinein. Wer ab Kapitel 2 dazukommt, zählt nur noch mit. */
+   Während Kapitel 1 stehen sie noch in der Stadt. Ab Kapitel 2 stehen sie kleiner und ohne Namen zwischen den Häusern (F18).
+   Sobald ein Haus in der Stadt landet, gehen alle nacheinander kurz hinein und kommen wieder heraus.
+   Wer ab Kapitel 2 dazukommt, zählt nur noch mit. Auf der Schlussfolie sind die Figuren ausgeblendet. */
 const figurenDraussen = () => step <= 1;
 const FIG_SC = 0.8, FIG_ZELLEN = [];
 for (let r = 0; r < 10; r++) for (let c = 0; c < 3; c++) FIG_ZELLEN.push([72 + c * 128, 330 + r * 63]);
@@ -303,7 +305,7 @@ function figurSVG(c) { return `<path d="M-9,0 Q-9,-24 0,-24 Q9,-24 9,0Z" fill="$
 function zeichneFigur(key, p) {
   const pos = figurPlatz(key);
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  g.setAttribute('class', 'fig');
+  g.setAttribute('class', 'fig'); g.dataset.key = key;
   g.setAttribute('transform', `translate(${pos.x.toFixed(1)},${pos.y.toFixed(1)})`);
   g.dataset.y = pos.y; g.dataset.c = pos.c;
   g.innerHTML = `<g class="pop"><ellipse cx="0" cy="1" rx="11" ry="4" fill="#000" opacity=".25"/><g transform="scale(${FIG_SC})"><g class="bob" style="--d:${pos.d}s">${figurSVG(pos.c)}</g></g>
@@ -313,36 +315,83 @@ function zeichneFigur(key, p) {
   list.insertBefore(g, after || null);
 }
 function zeigeFiguren() { $('#people').innerHTML = ''; people.forEach((p, key) => zeichneFigur(key, p)); }
-/* Die Figuren warten, bis der Leuchtturm in der Stadt gelandet ist (Flug 1000 ms), und gehen dann zu seiner Tür. */
-function figurenInsHaus() {
-  const figs = [...document.querySelectorAll('#people .fig')], L = $('#leinwand').getBoundingClientRect();
-  if (!figs.length) return;
-  if (!featRect() || ruhig) { $('#people').innerHTML = ''; return; }
-  const F = slotRect(0);
-  const tx = F.x + F.w * 0.474, ty = F.y + F.h * 0.84;
-  figs.forEach((g, n) => {
-    const r = g.querySelector('.bob').getBoundingClientRect(), el = document.createElement('div');
-    el.className = 'walker'; el.style.width = r.width + 'px'; el.style.height = r.height + 'px';
-    el.innerHTML = `<svg viewBox="-9 -39.5 18 39.5">${figurSVG(g.dataset.c)}</svg>`;
-    $('#leinwand').appendChild(el);
-    const x0 = r.left - L.left, y0 = r.top - L.top, x1 = tx - r.width / 2, y1 = ty - r.height;
-    const a = el.animate([
-      {transform: `translate(${x0}px,${y0}px)`, opacity: 1},
-      {transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 80}px)`, opacity: 1, offset: .5},
-      {transform: `translate(${x1}px,${y1}px) scale(.9)`, opacity: 1, offset: .92},
-      {transform: `translate(${x1}px,${y1 + 6}px) scale(.4)`, opacity: 0}
-    ], {duration: 1300, delay: 1150 + n * 45, easing: 'ease-in-out', fill: 'both'});
-    a.onfinish = () => { el.remove(); flights = flights.filter(f => f !== a); };
-    flights.push(a);
+/* Kleine Plätze zwischen und unter den Häusern: alle Punkte, die kein Haus und kein Namensschild berühren,
+   gleichmässig verteilt (immer der Punkt, der am weitesten von den schon gewählten entfernt ist). */
+const KLEIN_SC = 0.5, HAUS_HOEHE = {giebel: 92, flach: 60, turm: 126, kuppel: 88, saege: 72, wohnhaus: 106};
+const spaet = new Set();
+let kleinCache = {key: '', spots: []};
+function kleinePlaetze() {
+  const K = D.kapitel, key = K.map(k => (k.form || '') + '|' + (k.haus || '')).join(',');
+  if (kleinCache.key === key) return kleinCache.spots;
+  const block = K.flatMap((k, i) => {
+    const [x, y] = slotPos(i), lw = Math.max(70, String(k.haus || '').length * 9.6 + 24);
+    return [[x - 42, y - (HAUS_HOEHE[k.form] || 92) - 4, x + 54, y + 8], [x - lw / 2 - 3, y + 4, x + lw / 2 + 3, y + 38]];
   });
-  $('#people').innerHTML = '';
+  const cand = [];
+  for (let y = 225; y <= 900; y += 10) for (let x = 14; x <= 386; x += 10)
+    if (!block.some(b => x - 7 < b[2] && x + 7 > b[0] && y - 20 < b[3] && y + 3 > b[1])) cand.push([x, y]);
+  const spots = [], dmin = cand.map(() => Infinity);
+  let next = cand.reduce((best, c, n) => Math.hypot(c[0] - 200, c[1] - 600) < Math.hypot(cand[best][0] - 200, cand[best][1] - 600) ? n : best, 0);
+  while (cand.length && spots.length < 60) {
+    const c = cand[next]; spots.push(c);
+    cand.forEach((d, n) => { dmin[n] = Math.min(dmin[n], Math.hypot(d[0] - c[0], (d[1] - c[1]) * 1.4)); });
+    next = dmin.reduce((b, v, n) => v > dmin[b] ? n : b, 0);
+    if (dmin[next] < 8) break;
+  }
+  kleinCache = {key, spots}; return spots;
+}
+function kleinPos(n) {
+  const sp = kleinePlaetze(), c = sp[n % sp.length] || [200, 600], r = Math.floor(n / sp.length);
+  return {x: c[0] + (r ? ((n * 7) % 11) - 5 : 0), y: c[1] + (r ? ((n * 5) % 9) - 4 : 0)};
+}
+function zeichneKlein() {
+  const list = $('#people'), keys = [...people.keys()].filter(k => !spaet.has(k));
+  const items = keys.map((key, n) => ({key, pos: kleinPos(n), c: (figPos.get(key) || {}).c || FIGFARBEN[n % FIGFARBEN.length]})).sort((a, b) => a.pos.y - b.pos.y);
+  list.innerHTML = items.map(({key, pos, c}) => `<g class="fig klein" data-key="${esc(key)}" data-x="${pos.x}" data-y="${pos.y}" transform="translate(${pos.x},${pos.y})"><g class="wander"><ellipse cx="0" cy="1" rx="7" ry="2.5" fill="#000" opacity=".25"/><g transform="scale(${KLEIN_SC})">${figurSVG(c)}</g></g></g>`).join('');
+}
+function zeigeFiguren() {
+  stoppeEinweihung();
+  const N = D.kapitel.length;
+  if (step <= 1) { $('#people').innerHTML = ''; people.forEach((p, key) => { if (!spaet.has(key)) zeichneFigur(key, p); }); }
+  else if (step <= N) zeichneKlein();
+  else $('#people').innerHTML = '';
+}
+/* Einweihung: Sobald Haus i in der Stadt steht, gehen alle Figuren nacheinander hinein und wieder heraus.
+   vonGross: Die Figuren kommen von der Startaufstellung (mit Namen) und stehen danach klein auf ihren Plätzen. */
+let einweihung = [];
+function stoppeEinweihung() { einweihung.forEach(a => a.cancel()); einweihung = []; }
+function einweihen(i, vonGross) {
+  const start = new Map();
+  if (vonGross) document.querySelectorAll('#people .fig').forEach(g => {
+    const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform')); if (m) start.set(g.dataset.key, [+m[1], +m[2]]);
+  });
+  zeigeFiguren();
+  if (ruhig || !featRect()) return;
+  const [tx, ty] = slotPos(i), figs = [...document.querySelectorAll('#people .fig')];
+  const reihe = figs.map(g => ({g, x: +g.dataset.x, y: +g.dataset.y})).sort((a, b) => Math.hypot(a.x - tx, a.y - ty) - Math.hypot(b.x - tx, b.y - ty));
+  const abstand = Math.min(40, 900 / Math.max(1, reihe.length));
+  const tf = (dx, dy, sc) => `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sc})`;
+  reihe.forEach(({g, x, y}, n) => {
+    const s0 = start.get(g.dataset.key), gross = FIG_SC / KLEIN_SC;
+    const dx = tx - x, dy = ty - 2 - y;
+    const a = g.querySelector('.wander').animate([
+      s0 ? {transform: tf(s0[0] - x, s0[1] - y, gross), opacity: 1} : {transform: tf(0, 0, 1), opacity: 1},
+      {transform: tf(dx, dy, .9), opacity: 1, offset: .42},
+      {transform: tf(dx, dy - 3, .3), opacity: 0, offset: .5},
+      {transform: tf(dx, dy - 3, .3), opacity: 0, offset: .58},
+      {transform: tf(dx, dy, .9), opacity: 1, offset: .64},
+      {transform: tf(0, 0, 1), opacity: 1}
+    ], {duration: 1300, delay: n * abstand, easing: 'ease-in-out', fill: 'both'});
+    a.onfinish = () => { einweihung = einweihung.filter(e => e !== a); a.cancel(); };
+    einweihung.push(a);
+  });
 }
 function addPerson(p, neu = true) {
   const key = String(p.nr || p.name);
   if (!p.name || people.has(key)) return;
   people.set(key, p);
   $('#cnt').textContent = people.size; speichereStand();
-  if (!figurenDraussen()) { if (step === D.kapitel.length + 1) renderPanel(); return; }
+  if (!figurenDraussen()) { if (neu) spaet.add(key); if (step === D.kapitel.length + 1) renderPanel(); return; }
   if (step === 1) { zeichneFigur(key, p); return; }
   if (abst > 0) { zeichneFigur(key, p); renderPanel(); return; }
   zeichneFigur(key, p);
@@ -356,7 +405,7 @@ function addPerson(p, neu = true) {
 }
 
 const NAMEN = ['Mia','Noah','Lea','Luca','Emma','Elias','Sofia','Leon','Lina','Ben','Alina','Matteo','Nina','Jonas','Elena','Samuel','Laura','David','Ayla','Tim','Sara','Nico','Hanna','Levin','Zoe','Malik','Lia','Jan','Mila','Arian'];
-function leeren() { LS.del('ks-stand'); sync.reset(); people.clear(); figPos.clear(); stimmen.clear(); simNr.clear(); abst = 0; kapital = null; $('#people').innerHTML = ''; $('#ticker').innerHTML = ''; $('#cnt').textContent = '0'; go(0); }
+function leeren() { LS.del('ks-stand'); sync.reset(); people.clear(); figPos.clear(); spaet.clear(); stimmen.clear(); simNr.clear(); abst = 0; kapital = null; $('#people').innerHTML = ''; $('#ticker').innerHTML = ''; $('#cnt').textContent = '0'; go(0); }
 const simNr = new Set();
 function simulate(n = 6) {
   for (let i = 0; i < n; i++) setTimeout(() => {
@@ -428,7 +477,7 @@ function setAbst(a) {
    Lädt der Browser während des Pitches neu, geht es genau dort weiter. «Neu starten» löscht den Stand. */
 function speichereStand() {
   if (view !== 'leinwand' || !D) return;
-  LS.set('ks-stand', {step, abst, kapital, stimmen: [...stimmen], people: [...people.values()], sim: [...simNr]});
+  LS.set('ks-stand', {step, abst, kapital, stimmen: [...stimmen], people: [...people.values()], sim: [...simNr], spaet: [...spaet]});
 }
 function ladeStand() {
   const st = LS.get('ks-stand'); if (!st || typeof st !== 'object') return;
@@ -436,6 +485,7 @@ function ladeStand() {
   step = Math.max(0, Math.min(N + 1, +st.step || 0)); abst = Math.max(0, Math.min(2, +st.abst || 0));
   kapital = optionen().includes(+st.kapital) ? +st.kapital : null;
   (st.sim || []).forEach(nr => simNr.add(String(nr)));
+  (st.spaet || []).forEach(k => spaet.add(String(k)));
   (st.stimmen || []).forEach(([nr, w]) => { if (optionen().includes(+w)) stimmen.set(String(nr), +w); });
   (st.people || []).forEach(p => p && p.name && addPerson({name: String(p.name).slice(0, 24), job: String(p.job || '').slice(0, 40), nr: String(p.nr || '').slice(0, 20)}, false));
 }
@@ -554,7 +604,7 @@ function fly(i, from, to, fertig) {
 function go(s) {
   const N = D.kapitel.length, prev = step;
   step = Math.max(0, Math.min(N + 1, s));
-  flights.forEach(a => { a.cancel(); a.effect?.target?.remove(); }); flights = []; inFlight.clear();
+  flights.forEach(a => { a.cancel(); a.effect?.target?.remove(); }); flights = []; inFlight.clear(); stoppeEinweihung();
   if (prev === N + 1 && step !== N + 1) {
     /* Zoom sofort zurücksetzen, damit die Flugbahn zurück aus der Stadt stimmt */
     const c = $('#city'); c.style.transition = 'none'; $('#leinwand').classList.remove('finale'); c.style.transform = '';
@@ -564,7 +614,7 @@ function go(s) {
   if (F && step === prev + 1 && prev >= 1) {
     const i = prev - 1;
     inFlight.add(i);
-    fly(i, featRect(i), slotRect(i), () => { inFlight.delete(i); syncBuilt([i]); });
+    fly(i, featRect(i), slotRect(i), () => { inFlight.delete(i); syncBuilt([i]); if (step <= N) einweihen(i, prev === 1); });
     showFeature(step <= N ? step - 1 : -1, 'spaet');
     syncBuilt();
   } else if (F && step === prev - 1 && step >= 1) {
@@ -576,8 +626,8 @@ function go(s) {
     showFeature(step >= 1 && step <= N ? step - 1 : -1, step !== prev);
     syncBuilt();
   }
-  if (prev <= 1 && step >= 2) figurenInsHaus();
-  if (step <= 1 && prev >= 2) zeigeFiguren();
+  /* Beim Schritt vorwärts mit Flug warten die Figuren auf die Landung (einweihen), sonst stehen sie sofort am richtigen Ort. */
+  if (!(F && step === prev + 1 && prev >= 1 && step <= N && !ruhig)) zeigeFiguren();
   $('#leinwand').classList.toggle('finale', step === N + 1);
   $('#leinwand').classList.toggle('start', step === 0 && abst === 0);
   zoomCity(step === N + 1);
