@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kinderstadt Pitch</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Montserrat:wght@300&display=swap" rel="stylesheet">
 <script src="qrcode.js"></script>
 <style>
 /* VOICE: warm, ruhig, wie die Folienvorlage: viel Weissraum, Petrol dominant, Sand und Bronze sparsam.
@@ -68,7 +68,9 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .panel{background:#fff;color:var(--petrol);padding:clamp(28px,4vw,64px) clamp(24px,3.4vw,56px) 72px;position:relative;overflow:auto;display:flex;flex-direction:column;justify-content:center}
 .logo{position:absolute;top:22px;right:22px;width:64px;height:64px;border-radius:50%;background:var(--petrol);color:#fff;display:grid;place-items:center;
   font:600 12px/1 var(--font);text-align:center;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--petrol)}
-.logo.hub{width:96px;height:96px;font-size:16px;line-height:1.05;text-align:left;padding-left:22px;place-items:center start}
+/* thesocialhub wie im Original: dünne geometrische Schrift, weisser Ring innen im Kreis; Masse in em, damit es überall gleich aussieht */
+.logo.hub{--d:96px;width:var(--d);height:var(--d);font:300 calc(var(--d)*.185)/1.12 "Montserrat",var(--font);letter-spacing:.03em;text-align:left;padding:0 0 .06em calc(var(--d)*.26);place-items:center start;
+  box-shadow:inset 0 0 0 calc(var(--d)*.026) var(--petrol),inset 0 0 0 calc(var(--d)*.026 + 1px) #fff}
 .panel .kicker{color:var(--schiefer);font-size:clamp(16px,1.1vw,21px);margin-bottom:14px}
 /* Kapitelfolien: Titel oben, das grosse Haus steht unten rechts (F14) */
 .panel.kapitel{justify-content:flex-start;padding-top:clamp(40px,5vw,96px);padding-right:calc(var(--feat-w,0px) + 72px)}
@@ -128,7 +130,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 #handy{background:var(--hell);min-height:100vh}
 .h-top{background:var(--petrol);color:#fff;padding:28px 22px 34px;display:flex;gap:16px;align-items:center}
 .h-top .logo{position:static;flex:none;width:56px;height:56px;box-shadow:0 0 0 2px var(--petrol),0 0 0 3px #fff;font-size:11px}
-.h-top .logo.hub{width:68px;height:68px;font-size:11.5px;padding-left:16px}
+.h-top .logo.hub{--d:68px;width:var(--d);height:var(--d);font-size:calc(var(--d)*.185);box-shadow:inset 0 0 0 calc(var(--d)*.026) var(--petrol),inset 0 0 0 calc(var(--d)*.026 + 1px) #fff}
 .h-top h1{font-size:28px}
 .h-top p{margin:4px 0 0;color:var(--nebel);font-size:15px}
 .h-main{max-width:520px;margin:0 auto;padding:24px 20px 48px}
