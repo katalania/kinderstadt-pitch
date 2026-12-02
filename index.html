@@ -153,6 +153,8 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .h-kasse .betrag{font-size:40px;font-weight:800;color:var(--petrol);line-height:1.1}
 .h-kasse .betrag.null{color:var(--bronze)}
 .h-kasse .aufruf{font-size:19px;font-weight:700;color:var(--petrol);margin-top:12px}
+.h-kasse .web-knopf{display:block;margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--tief);color:#fff;font-size:19px;font-weight:700;text-align:center;text-decoration:none}
+.h-kasse .web-knopf:active{background:var(--teal)}
 .link{background:none;color:var(--teal);padding:0;min-height:40px;font-weight:600;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -207,7 +209,8 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 
 <div class="sheet" id="sheet" hidden><div>
   <h2>Folieninhalte</h2>
-  <p class="hint">Hier kannst du Titel, Text, Bild und Haus pro Kapitel ändern. Gespeichert wird in diesem Browser. Mit «Als Text kopieren» bekommst du alles als inhalt.json, um es dauerhaft einzusetzen.<br><b>Wichtig:</b> Die Handys der Gäste laden die Datei inhalt.json. Neue Kapitel, Kapiteltitel und Hausnamen erscheinen dort erst, wenn sie in inhalt.json übernommen sind. Texte, Aufzählungen und Bilder sieht nur die Leinwand.</p>
+  <p class="hint">Hier kannst du Titel, Text, Bild und Haus pro Kapitel ändern. Gespeichert wird in diesem Browser. Mit «Als Text kopieren» bekommst du alles als inhalt.json, um es dauerhaft einzusetzen.<br><b>Wichtig:</b> Die Handys der Gäste laden die Datei inhalt.json. Neue Kapitel, Kapiteltitel, Hausnamen und die Website erscheinen dort erst, wenn sie in inhalt.json übernommen sind. Texte, Aufzählungen und Bilder sieht nur die Leinwand.</p>
+  <div class="kap allg"><h3>Schluss auf dem Handy</h3><label class="wide">Website-Knopf nach dem Aufruf (nur https, leer = kein Knopf)<input id="e-website" type="url" inputmode="url" placeholder="https://thesocialhub.ch"></label></div>
   <div id="kaps"></div>
   <div class="bar">
     <button class="btn" id="e-save">Speichern</button>
@@ -709,6 +712,13 @@ $('#h-abst').addEventListener('click', e => {
   const wahl = +b.dataset.wahl; LS.set('ks-stimme', {nr: me.nr, wahl, runde: hRunde}); sync.stimme(me.nr, wahl);
   handyAbst(hStep, hAbst, null);
 });
+/* Link zu thesocialhub (F19): nur auf dem Handy, am Schluss direkt nach dem Aufruf. Nur https-Adressen. */
+const okWeb = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u.trim());
+function webKnopf() {
+  if (!okWeb(D.website)) return '';
+  const u = D.website.trim(); let host = u; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {}
+  return `<a class="web-knopf" href="${esc(u)}" target="_blank" rel="noopener">${esc(host)} besuchen</a>`;
+}
 /* Kasse auf dem Handy: Guthaben sinkt mit jedem Haus, am Schluss 0 und der Aufruf. */
 let hRest = null;
 function handyKasse(st) {
@@ -717,7 +727,7 @@ function handyKasse(st) {
   const r = rest(kap, st, N);
   box.hidden = false;
   if (st > N) {
-    box.innerHTML = `<h2>Dein Guthaben</h2><div class="betrag null">0 ${esc(D.waehrung)}</div><p>Alle ${N} Häuser sind gebaut, dein Startkapital von ${esc(kap)} ${esc(D.waehrung)} steckt jetzt in der Kinderstadt.</p><p class="aufruf">Damit neue Kinderstädte gebaut werden können, brauchen wir eure Unterstützung.</p>`;
+    box.innerHTML = `<h2>Dein Guthaben</h2><div class="betrag null">0 ${esc(D.waehrung)}</div><p>Alle ${N} Häuser sind gebaut, dein Startkapital von ${esc(kap)} ${esc(D.waehrung)} steckt jetzt in der Kinderstadt.</p><p class="aufruf">Damit neue Kinderstädte gebaut werden können, brauchen wir eure Unterstützung.</p>${webKnopf()}`;
   } else {
     const k = D.kapitel[st - 1];
     box.innerHTML = `<h2>Dein Guthaben</h2><div class="betrag${r === 0 ? ' null' : ''}">${r} ${esc(D.waehrung)}</div><p>${esc(k.haus)} wird gebaut und kostet dich ${kosten(kap, st, N)} ${esc(D.waehrung)}.</p>`;
@@ -822,10 +832,12 @@ function editor() {
     <label>Hausform<select data-f="form">${FORMS.map(f => `<option${f === k.form ? ' selected' : ''}>${f}</option>`).join('')}</select></label>
     <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
   </div>`).join('');
+  $('#e-website').value = D.website || '';
   $('#e-out').hidden = true; $('#sheet').hidden = false;
 }
 function readEditor() {
-  document.querySelectorAll('.kap').forEach(el => {
+  D.website = $('#e-website').value.trim();
+  document.querySelectorAll('.kap[data-i]').forEach(el => {
     const k = D.kapitel[+el.dataset.i];
     el.querySelectorAll('[data-f]').forEach(f => {
       if (f.type === 'file') return;
@@ -903,6 +915,7 @@ fetch('inhalt.json', {cache: 'no-store'}).then(r => r.json()).then(j => {
   FILE = j; D = LS.get('ks-inhalt') || structuredClone(j);
   ['jobs', 'kapitel'].forEach(k => { if (!Array.isArray(D[k])) D[k] = FILE[k] || []; });
   D.intro = D.intro || {}; D.finale = D.finale || {};
+  if (D.website === undefined) D.website = FILE.website || '';
   drawHouses(); drawMap(); $('#h-titel').textContent = D.stadtname;
   if (location.hash !== '#handy') ladeStand();
   route(); sync.live();
