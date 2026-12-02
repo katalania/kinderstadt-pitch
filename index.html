@@ -284,9 +284,9 @@ function drawHouses() {
 
 /* ---------- Figuren ---------- */
 /* Auf der Startfolie stehen die Figuren auf festen Plätzen (3 × 10), damit 30 Namen lesbar bleiben.
-   Während Kapitel 1 stehen sie noch in der Stadt. Ab Kapitel 2 stehen sie kleiner und ohne Namen zwischen den Häusern (F18).
-   Sobald ein Haus in der Stadt landet, gehen alle nacheinander kurz hinein und kommen wieder heraus.
-   Wer ab Kapitel 2 dazukommt, zählt nur noch mit. Auf der Schlussfolie sind die Figuren ausgeblendet. */
+   Während Kapitel 1 stehen sie noch in der Stadt. Beim Wechsel zu Kapitel 2 gehen sie in den Leuchtturm (F18).
+   Danach kommen sie bei jedem Kapitel, sobald das neue Haus gelandet ist, klein in einer Reihe aus dem vorherigen Haus
+   und gehen ins neue. Dazwischen und auf der Schlussfolie sind keine Figuren zu sehen. Wer ab Kapitel 2 dazukommt, zählt nur mit. */
 const figurenDraussen = () => step <= 1;
 const FIG_SC = 0.8, FIG_ZELLEN = [];
 for (let r = 0; r < 10; r++) for (let c = 0; c < 3; c++) FIG_ZELLEN.push([72 + c * 128, 330 + r * 63]);
@@ -315,75 +315,98 @@ function zeichneFigur(key, p) {
   list.insertBefore(g, after || null);
 }
 function zeigeFiguren() { $('#people').innerHTML = ''; people.forEach((p, key) => zeichneFigur(key, p)); }
-/* Kleine Plätze zwischen und unter den Häusern: alle Punkte, die kein Haus und kein Namensschild berühren,
-   gleichmässig verteilt (immer der Punkt, der am weitesten von den schon gewählten entfernt ist). */
-const KLEIN_SC = 0.5, HAUS_HOEHE = {giebel: 92, flach: 60, turm: 126, kuppel: 88, saege: 72, wohnhaus: 106};
+const KLEIN_SC = 0.5;
 const spaet = new Set();
-let kleinCache = {key: '', spots: []};
-function kleinePlaetze() {
-  const K = D.kapitel, key = K.map(k => (k.form || '') + '|' + (k.haus || '')).join(',');
-  if (kleinCache.key === key) return kleinCache.spots;
-  const block = K.flatMap((k, i) => {
-    const [x, y] = slotPos(i), lw = Math.max(70, String(k.haus || '').length * 9.6 + 24);
-    return [[x - 42, y - (HAUS_HOEHE[k.form] || 92) - 4, x + 54, y + 8], [x - lw / 2 - 3, y + 4, x + lw / 2 + 3, y + 38]];
-  });
-  const cand = [];
-  for (let y = 225; y <= 900; y += 10) for (let x = 14; x <= 386; x += 10)
-    if (!block.some(b => x - 7 < b[2] && x + 7 > b[0] && y - 20 < b[3] && y + 3 > b[1])) cand.push([x, y]);
-  const spots = [], dmin = cand.map(() => Infinity);
-  let next = cand.reduce((best, c, n) => Math.hypot(c[0] - 200, c[1] - 600) < Math.hypot(cand[best][0] - 200, cand[best][1] - 600) ? n : best, 0);
-  while (cand.length && spots.length < 60) {
-    const c = cand[next]; spots.push(c);
-    cand.forEach((d, n) => { dmin[n] = Math.min(dmin[n], Math.hypot(d[0] - c[0], (d[1] - c[1]) * 1.4)); });
-    next = dmin.reduce((b, v, n) => v > dmin[b] ? n : b, 0);
-    if (dmin[next] < 8) break;
-  }
-  kleinCache = {key, spots}; return spots;
-}
-function kleinPos(n) {
-  const sp = kleinePlaetze(), c = sp[n % sp.length] || [200, 600], r = Math.floor(n / sp.length);
-  return {x: c[0] + (r ? ((n * 7) % 11) - 5 : 0), y: c[1] + (r ? ((n * 5) % 9) - 4 : 0)};
-}
-function zeichneKlein() {
-  const list = $('#people'), keys = [...people.keys()].filter(k => !spaet.has(k));
-  const items = keys.map((key, n) => ({key, pos: kleinPos(n), c: (figPos.get(key) || {}).c || FIGFARBEN[n % FIGFARBEN.length]})).sort((a, b) => a.pos.y - b.pos.y);
-  list.innerHTML = items.map(({key, pos, c}) => `<g class="fig klein" data-key="${esc(key)}" data-x="${pos.x}" data-y="${pos.y}" transform="translate(${pos.x},${pos.y})"><g class="wander"><ellipse cx="0" cy="1" rx="7" ry="2.5" fill="#000" opacity=".25"/><g transform="scale(${KLEIN_SC})">${figurSVG(c)}</g></g></g>`).join('');
-}
 function zeigeFiguren() {
-  stoppeEinweihung();
-  const N = D.kapitel.length;
-  if (step <= 1) { $('#people').innerHTML = ''; people.forEach((p, key) => { if (!spaet.has(key)) zeichneFigur(key, p); }); }
-  else if (step <= N) zeichneKlein();
-  else $('#people').innerHTML = '';
+  stoppeUmzug();
+  $('#people').innerHTML = '';
+  if (step <= 1) people.forEach((p, key) => { if (!spaet.has(key)) zeichneFigur(key, p); });
 }
-/* Einweihung: Sobald Haus i in der Stadt steht, gehen alle Figuren nacheinander hinein und wieder heraus.
-   vonGross: Die Figuren kommen von der Startaufstellung (mit Namen) und stehen danach klein auf ihren Plätzen. */
-let einweihung = [];
-function stoppeEinweihung() { einweihung.forEach(a => a.cancel()); einweihung = []; }
-function einweihen(i, vonGross) {
-  const start = new Map();
-  if (vonGross) document.querySelectorAll('#people .fig').forEach(g => {
+/* Umzug: Sobald Haus i in der Stadt steht, gehen alle Figuren in einer Reihe hinein.
+   vonGross: Sie kommen von der Startaufstellung (Kapitel 1 → 2), sonst aus der Tür des vorherigen Hauses. */
+/* Weg an den Häusern vorbei: Raster mit 5er-Schritten. Gesperrt ist jeder Punkt, an dem die Figur (Füsse am Punkt)
+   ein gebautes Haus überdecken würde; am Fuss eines Hauses vorbeigehen ist erlaubt (wie auf der Strasse davor).
+   Die Namensschilder liegen über den Figuren und sperren nichts. Danach wird der Weg auf wenige gerade Stücke gekürzt. */
+const HAUS_HOEHE = {giebel: 92, flach: 60, turm: 126, kuppel: 88, saege: 72, wohnhaus: 106};
+function hindernisse(bis) {
+  return D.kapitel.slice(0, bis + 1).map((k, i) => { const [x, y] = slotPos(i); return [x - 40, y - (HAUS_HOEHE[k.form] || 92), x + 52, y - 12]; });
+}
+function wegFrei(H, x, y) { return x > 6 && x < 394 && y > 175 && y < 945 && !H.some(b => x - 6 < b[2] && x + 6 > b[0] && y - 21 < b[3] && y + 2 > b[1]); }
+function sichtFrei(H, a, b) {
+  const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2);
+  for (let k = 1; k < n; k++) if (!wegFrei(H, a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)) return false;
+  return true;
+}
+function wegSuchen(H, A, B) {
+  const G = 5, W = 81, Hh = 201, id = (c, r) => r * W + c, cell = p => [Math.round(p[0] / G), Math.round(p[1] / G)];
+  const [c0, r0] = cell(A), [c1, r1] = cell(B), dist = new Float64Array(W * Hh).fill(Infinity), von = new Int32Array(W * Hh).fill(-1);
+  const heap = [], push = e => { heap.push(e); let k = heap.length - 1; while (k) { const q = (k - 1) >> 1; if (heap[q][0] <= e[0]) break; heap[k] = heap[q]; k = q; } heap[k] = e; };
+  const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= last[0]) break; heap[k] = heap[c]; k = c; } heap[k] = last; } return top; };
+  push([0, id(c0, r0)]); dist[id(c0, r0)] = 0;
+  const NB = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  const fertig = new Uint8Array(W * Hh);
+  while (heap.length) {
+    const [, u] = pop(); if (fertig[u]) continue; fertig[u] = 1;
+    const uc = u % W, ur = (u - uc) / W;
+    if (uc === c1 && ur === r1) break;
+    for (const [dc, dr] of NB) {
+      const nc = uc + dc, nr = ur + dr; if (nc < 0 || nc >= W || nr < 0 || nr >= Hh) continue;
+      const v = id(nc, nr); if (!(nc === c1 && nr === r1) && !wegFrei(H, nc * G, nr * G)) continue;
+      const d = dist[u] + Math.hypot(dc, dr); if (d >= dist[v]) continue;
+      dist[v] = d; von[v] = u; push([d + Math.hypot(nc - c1, nr - r1), v]);
+    }
+  }
+  if (von[id(c1, r1)] < 0 && id(c1, r1) !== id(c0, r0)) return null;
+  const roh = []; for (let v = id(c1, r1); v >= 0; v = von[v]) roh.unshift([(v % W) * G, Math.floor(v / W) * G]);
+  roh[0] = A; roh[roh.length - 1] = B;
+  const kurz = [roh[0]]; let k = 0;
+  while (k < roh.length - 1) { let j = roh.length - 1; while (j > k + 1 && !sichtFrei(H, roh[k], roh[j])) j--; kurz.push(roh[j]); k = j; }
+  return kurz;
+}
+/* Aus der Tür einen Schritt nach vorn, durch die Gassen zum neuen Haus und in seine Tür. */
+function umzugsWeg(von, nach) {
+  const H = hindernisse(nach), [ax, ay] = slotPos(von), [bx, by] = slotPos(nach);
+  const w = wegSuchen(H, [ax, ay + 10], [bx, by + 10]) || [[ax, ay + 10], [bx, by + 10]];
+  const pts = [[ax, ay - 1], ...w, [bx, by - 1]];
+  return {pts, len: pts.slice(1).reduce((L, p, n) => L + Math.hypot(p[0] - pts[n][0], p[1] - pts[n][1]), 0)};
+}
+let umzugAnim = [];
+function stoppeUmzug() { umzugAnim.forEach(a => a.cancel()); umzugAnim = []; }
+function wegKeyframes(weg, tx, ty, tf) {
+  const P = weg.pts, L = weg.len || 1, kf = [{transform: tf(P[0][0] - tx, P[0][1] - ty, .3), opacity: 0, offset: 0}];
+  let s = 0;
+  P.forEach((p, n) => {
+    if (n) s += Math.hypot(p[0] - P[n - 1][0], p[1] - P[n - 1][1]);
+    const o = .06 + .88 * s / L;
+    kf.push({transform: tf(p[0] - tx, p[1] - ty, .9), opacity: 1, offset: Math.min(.94, o)});
+  });
+  kf.push({transform: tf(P[P.length - 1][0] - tx, P[P.length - 1][1] - ty - 3, .3), opacity: 0, offset: 1});
+  return kf;
+}
+function umzug(i, vonGross) {
+  const list = $('#people'), start = new Map();
+  if (vonGross) list.querySelectorAll('.fig').forEach(g => {
     const m = /translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform')); if (m) start.set(g.dataset.key, [+m[1], +m[2]]);
   });
   zeigeFiguren();
-  if (ruhig || !featRect()) return;
-  const [tx, ty] = slotPos(i), figs = [...document.querySelectorAll('#people .fig')];
-  const reihe = figs.map(g => ({g, x: +g.dataset.x, y: +g.dataset.y})).sort((a, b) => Math.hypot(a.x - tx, a.y - ty) - Math.hypot(b.x - tx, b.y - ty));
-  const abstand = Math.min(40, 900 / Math.max(1, reihe.length));
+  list.innerHTML = '';
+  const keys = [...people.keys()].filter(k => !spaet.has(k));
+  if (ruhig || !featRect() || !keys.length || (!vonGross && i < 1)) return;
+  const [tx, ty] = slotPos(i), [px, py] = vonGross ? [0, 0] : slotPos(i - 1), weg = vonGross ? null : umzugsWeg(i - 1, i);
+  const reihe = keys.map(key => ({key, s: vonGross ? start.get(key) : [px, py]})).filter(r => r.s)
+    .sort((a, b) => Math.hypot(a.s[0] - tx, a.s[1] - ty) - Math.hypot(b.s[0] - tx, b.s[1] - ty));
+  const abstand = Math.min(45, 1100 / Math.max(1, reihe.length)), gross = FIG_SC / KLEIN_SC;
   const tf = (dx, dy, sc) => `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sc})`;
-  reihe.forEach(({g, x, y}, n) => {
-    const s0 = start.get(g.dataset.key), gross = FIG_SC / KLEIN_SC;
-    const dx = tx - x, dy = ty - 2 - y;
-    const a = g.querySelector('.wander').animate([
-      s0 ? {transform: tf(s0[0] - x, s0[1] - y, gross), opacity: 1} : {transform: tf(0, 0, 1), opacity: 1},
-      {transform: tf(dx, dy, .9), opacity: 1, offset: .42},
-      {transform: tf(dx, dy - 3, .3), opacity: 0, offset: .5},
-      {transform: tf(dx, dy - 3, .3), opacity: 0, offset: .58},
-      {transform: tf(dx, dy, .9), opacity: 1, offset: .64},
-      {transform: tf(0, 0, 1), opacity: 1}
-    ], {duration: 1300, delay: n * abstand, easing: 'ease-in-out', fill: 'both'});
-    a.onfinish = () => { einweihung = einweihung.filter(e => e !== a); a.cancel(); };
-    einweihung.push(a);
+  list.innerHTML = reihe.map(({key}) => `<g class="fig klein" data-key="${esc(key)}" transform="translate(${tx},${ty - 2})"><g class="wander"><ellipse cx="0" cy="1" rx="7" ry="2.5" fill="#000" opacity=".25"/><g transform="scale(${KLEIN_SC})">${figurSVG((figPos.get(key) || {}).c || FIGFARBEN[0])}</g></g></g>`).join('');
+  [...list.children].forEach((g, n) => {
+    const [sx, sy] = reihe[n].s, dx = sx - tx, dy = sy - (ty - 2);
+    const kf = vonGross
+      ? [{transform: tf(dx, dy, gross), opacity: 1}, {transform: tf(0, 0, .9), opacity: 1, offset: .85}, {transform: tf(0, -3, .3), opacity: 0}]
+      : wegKeyframes(weg, tx, ty - 2, tf);
+    const dauer = vonGross ? 1300 : Math.max(1000, Math.min(1450, weg.len * 3.4));
+    const a = g.querySelector('.wander').animate(kf, {duration: dauer, delay: n * abstand, easing: 'linear', fill: 'both'});
+    a.onfinish = () => { umzugAnim = umzugAnim.filter(e => e !== a); g.remove(); };
+    umzugAnim.push(a);
   });
 }
 function addPerson(p, neu = true) {
@@ -604,7 +627,7 @@ function fly(i, from, to, fertig) {
 function go(s) {
   const N = D.kapitel.length, prev = step;
   step = Math.max(0, Math.min(N + 1, s));
-  flights.forEach(a => { a.cancel(); a.effect?.target?.remove(); }); flights = []; inFlight.clear(); stoppeEinweihung();
+  flights.forEach(a => { a.cancel(); a.effect?.target?.remove(); }); flights = []; inFlight.clear(); stoppeUmzug();
   if (prev === N + 1 && step !== N + 1) {
     /* Zoom sofort zurücksetzen, damit die Flugbahn zurück aus der Stadt stimmt */
     const c = $('#city'); c.style.transition = 'none'; $('#leinwand').classList.remove('finale'); c.style.transform = '';
@@ -614,7 +637,7 @@ function go(s) {
   if (F && step === prev + 1 && prev >= 1) {
     const i = prev - 1;
     inFlight.add(i);
-    fly(i, featRect(i), slotRect(i), () => { inFlight.delete(i); syncBuilt([i]); if (step <= N) einweihen(i, prev === 1); });
+    fly(i, featRect(i), slotRect(i), () => { inFlight.delete(i); syncBuilt([i]); if (step <= N) umzug(i, prev === 1); });
     showFeature(step <= N ? step - 1 : -1, 'spaet');
     syncBuilt();
   } else if (F && step === prev - 1 && step >= 1) {
@@ -626,7 +649,7 @@ function go(s) {
     showFeature(step >= 1 && step <= N ? step - 1 : -1, step !== prev);
     syncBuilt();
   }
-  /* Beim Schritt vorwärts mit Flug warten die Figuren auf die Landung (einweihen), sonst stehen sie sofort am richtigen Ort. */
+  /* Beim Schritt vorwärts mit Flug warten die Figuren auf die Landung (umzug), sonst stehen sie sofort am richtigen Ort. */
   if (!(F && step === prev + 1 && prev >= 1 && step <= N && !ruhig)) zeigeFiguren();
   $('#leinwand').classList.toggle('finale', step === N + 1);
   $('#leinwand').classList.toggle('start', step === 0 && abst === 0);
