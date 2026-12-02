@@ -128,6 +128,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 #handy{background:var(--hell);min-height:100vh}
 .h-top{background:var(--petrol);color:#fff;padding:28px 22px 34px;display:flex;gap:16px;align-items:center}
 .h-top .logo{position:static;flex:none;width:56px;height:56px;box-shadow:0 0 0 2px var(--petrol),0 0 0 3px #fff;font-size:11px}
+.h-top .logo.hub{width:68px;height:68px;font-size:11.5px;padding-left:16px}
 .h-top h1{font-size:28px}
 .h-top p{margin:4px 0 0;color:var(--nebel);font-size:15px}
 .h-main{max-width:520px;margin:0 auto;padding:24px 20px 48px}
@@ -182,7 +183,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 </div>
 
 <div id="handy" class="view">
-  <header class="h-top"><div class="logo">Kinder<br>stadt</div><div><h1 id="h-titel">Kinderstadt</h1><p>Dein Bürgerausweis</p></div></header>
+  <header class="h-top"><div class="logo hub" aria-label="the social hub">the<br>social<br>hub</div><div><h1 id="h-titel">Kinderstadt</h1><p>Dein Bürgerausweis</p></div></header>
   <main class="h-main">
     <form id="h-form">
       <label for="h-name">Wie heisst du?</label>
@@ -455,8 +456,10 @@ function abstPanel(logo, foot) {
 }
 
 /* ---------- Folien-Panel ---------- */
+/* Logo von thesocialhub (F13): gleich auf allen Folien und im Handy-Kopf */
+const LOGO = '<div class="logo hub" aria-label="the social hub">the<br>social<br>hub</div>';
 function renderPanel() {
-  const N = D.kapitel.length, P = $('#panel'), logo = '<div class="logo">Kinder<br>stadt</div>';
+  const N = D.kapitel.length, P = $('#panel'), logo = LOGO;
   const foot = `<footer><span>${step + 1}</span><span>${esc(D.stadtname)}</span></footer>`;
   P.classList.toggle('kapitel', step >= 1 && step <= N);
   /* Kartoni pro Person oben links (F16): erst sichtbar, wenn das Startkapital feststeht */
@@ -467,7 +470,7 @@ function renderPanel() {
     P.innerHTML = abstPanel(logo, foot);
   } else if (step === 0) {
     const datum = D.intro.datum || new Date().toLocaleDateString('de-CH', {day: 'numeric', month: 'long', year: 'numeric'});
-    P.innerHTML = `<div class="logo hub">the<br>social<br>hub</div><div class="kicker">${esc(datum)}</div><h1>${esc(D.intro.titel)}</h1><p>${esc(D.intro.text)}</p>
+    P.innerHTML = `${logo}<div class="kicker">${esc(datum)}</div><h1>${esc(D.intro.titel)}</h1><p>${esc(D.intro.text)}</p>
       <div class="qr"><div class="code" id="qr"></div><small>${people.size ? esc(people.size) + ' sind schon da.' : 'Die Stadt ist noch leer.'}</small></div>${foot}`;
     const box = $('#qr');
     if (D.qr_link && window.qrcode) { const q = qrcode(0, 'M'); q.addData(D.qr_link); q.make(); box.innerHTML = q.createSvgTag({cellSize: 4, margin: 0, scalable: true}); }
