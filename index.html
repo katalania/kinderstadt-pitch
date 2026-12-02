@@ -227,24 +227,31 @@ const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retur
 
 let FILE = null, D = null, step = 0;
 const people = new Map();
-const FORMS = ['giebel','flach','turm','kuppel','saege'];
+const FORMS = ['giebel','flach','turm','kuppel','saege','wohnhaus'];
 const FIGFARBEN = ['#C7AA81','#FFFFFF','#A6B9BF','#E3D2B8','#8FC1CC','#AF864C'];
 
 /* ---------- Häuser ---------- */
 function houseSVG(k, w = 112, h = 84) {
   const f = k.form || 'giebel', W = w/2, S = 22;
+  /* Wohnhaus (F17): drei Stockwerke, Flachdach mit Brüstung und Kamin */
+  if (f === 'wohnhaus') h = 136;
   let roof = '';
   if (f === 'giebel') roof = `<polygon points="${-W-8},${-h} 0,${-h-54} ${W+8},${-h}" fill="#AF864C"/><polygon points="${W+8},${-h} 0,${-h-54} ${S},${-h-68} ${W+S+6},${-h-14}" fill="#957039"/>`;
   if (f === 'flach') roof = `<polygon points="${-W-4},${-h} ${W+4},${-h} ${W+S+4},${-h-14} ${-W+S-4},${-h-14}" fill="#AF864C"/><rect x="${-W-4}" y="${-h-6}" width="${w+8}" height="8" fill="#957039"/>`;
   if (f === 'turm') roof = `<rect x="-16" y="${-h-60}" width="32" height="60" fill="#C7AA81"/><rect x="16" y="${-h-60}" width="10" height="60" fill="#A88A60"/><polygon points="-22,${-h-60} 4,${-h-98} 30,${-h-60}" fill="#AF864C"/><circle cx="0" cy="${-h-36}" r="9" fill="#F5F5F5" stroke="#1A3C45" stroke-width="2"/><line x1="4" y1="${-h-98}" x2="4" y2="${-h-124}" stroke="#F5F5F5" stroke-width="2"/><polygon points="4,${-h-124} 26,${-h-117} 4,${-h-110}" fill="#337080"/>`;
   if (f === 'kuppel') roof = `<path d="M${-W+6},${-h} A${W-6},${W-14} 0 0 1 ${W-6},${-h}Z" fill="#AF864C"/><rect x="-3" y="${-h-W-4}" width="6" height="14" fill="#957039"/>`;
+  if (f === 'wohnhaus') roof = `<polygon points="${-W-4},${-h} ${W+4},${-h} ${W+S+4},${-h-14} ${-W+S-4},${-h-14}" fill="#AF864C"/><rect x="${W-34}" y="${-h-34}" width="16" height="26" fill="#957039"/><rect x="${W-36}" y="${-h-38}" width="20" height="6" fill="#A88A60"/><rect x="${-W-4}" y="${-h-8}" width="${w+8}" height="10" fill="#957039"/>`;
   if (f === 'saege') roof = [0,1,2].map(i => { const x = -W + i*w/3; return `<polygon points="${x},${-h} ${x},${-h-34} ${x+w/3},${-h}" fill="${i%2?'#957039':'#AF864C'}"/>`; }).join('');
-  const win = [-W+16, W-36].map(x => `<rect x="${x}" y="${-h+16}" width="20" height="18" rx="3" fill="#1A3C45"/>`).join('');
+  const fenster = (x, y) => `<rect x="${x}" y="${y}" width="20" height="18" rx="3" fill="#1A3C45"/>`;
+  const win = f === 'wohnhaus'
+    ? [-123, -78].flatMap(y => [-W+12, -10, W-32].map(x => fenster(x, y))).join('') + [-W+12, W-32].map(x => fenster(x, -36)).join('')
+      + [-45, -90].map(y => `<rect x="${-W}" y="${y - 2}" width="${w}" height="4" fill="#AF864C" opacity=".55"/>`).join('')
+    : [-W+16, W-36].map(x => fenster(x, -h+16)).join('');
   return `<ellipse class="shadow" cx="${S/2}" cy="4" rx="${W+26}" ry="12" fill="rgba(0,0,0,.25)"/>
   <g class="grow">${roof}
     <polygon points="${W},0 ${W+S},-14 ${W+S},${-h-14} ${W},${-h}" fill="#A88A60"/>
     <rect x="${-W}" y="${-h}" width="${w}" height="${h}" fill="#C7AA81"/>
-    <line x1="${-W}" y1="${-h/2}" x2="${W}" y2="${-h/2}" stroke="#AF864C" stroke-opacity=".5" stroke-dasharray="6 5"/>
+    ${f === 'wohnhaus' ? '' : `<line x1="${-W}" y1="${-h/2}" x2="${W}" y2="${-h/2}" stroke="#AF864C" stroke-opacity=".5" stroke-dasharray="6 5"/>`}
     ${win}<rect x="-12" y="-34" width="24" height="34" rx="12" fill="#1A3C45"/>
   </g>`;
 }
