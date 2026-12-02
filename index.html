@@ -58,6 +58,8 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 @keyframes bob{50%{transform:translateY(-3px)}}
 @keyframes name{0%,80%{opacity:1}100%{opacity:0}}
 .hud{position:absolute;left:clamp(16px,3vw,40px);top:clamp(16px,3vw,36px);color:#fff;pointer-events:none}
+.hud .zahlen-oben{display:flex;gap:clamp(14px,1.6vw,30px);align-items:flex-start}
+.hud .count.kart[hidden]{display:none}
 .hud .count{font-size:clamp(15px,1vw,19px);color:var(--nebel)}.hud .count b{display:block;font-size:clamp(32px,3vw,60px);line-height:1;color:#fff}
 #ticker{list-style:none;margin:12px 0 0;padding:0;font-size:15px;color:var(--nebel)}
 #ticker li{animation:drop .5s both}
@@ -68,6 +70,9 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
   font:600 12px/1 var(--font);text-align:center;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--petrol)}
 .logo.hub{width:96px;height:96px;font-size:16px;line-height:1.05;text-align:left;padding-left:22px;place-items:center start}
 .panel .kicker{color:var(--schiefer);font-size:clamp(16px,1.1vw,21px);margin-bottom:14px}
+/* Kapitelfolien: Titel oben, das grosse Haus steht unten rechts (F14) */
+.panel.kapitel{justify-content:flex-start;padding-top:clamp(40px,5vw,96px);padding-right:calc(var(--feat-w,0px) + 72px)}
+#feature .name{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:clamp(6px,.6vw,12px);white-space:nowrap;font:700 clamp(20px,1.5vw,28px)/1.1 var(--font);color:var(--petrol);background:var(--hell);padding:.25em .7em;border-radius:999px}
 .panel h1{font-size:clamp(36px,3.6vw,68px);color:var(--petrol)}
 .panel p{font-size:clamp(22px,1.7vw,32px);max-width:32em;margin:22px 0 0;color:var(--text)}
 .panel ul{margin:18px 0 0;padding-left:1.2em;font-size:clamp(22px,1.7vw,32px)}
@@ -161,7 +166,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
       <g id="people"></g>
       <g id="labels"></g>
     </svg>
-    <div class="hud"><div class="count"><b id="cnt">0</b>Bürger*innen</div><ul id="ticker"></ul></div>
+    <div class="hud"><div class="zahlen-oben"><div class="count"><b id="cnt">0</b>Bürger*innen</div><div class="count kart" id="kart-box" hidden><b id="kart">0</b>Kartoni pro Person</div></div><ul id="ticker"></ul></div>
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
   <div id="feature" hidden aria-hidden="true"></div>
@@ -453,6 +458,11 @@ function abstPanel(logo, foot) {
 function renderPanel() {
   const N = D.kapitel.length, P = $('#panel'), logo = '<div class="logo">Kinder<br>stadt</div>';
   const foot = `<footer><span>${step + 1}</span><span>${esc(D.stadtname)}</span></footer>`;
+  P.classList.toggle('kapitel', step >= 1 && step <= N);
+  /* Kartoni pro Person oben links (F16): erst sichtbar, wenn das Startkapital feststeht */
+  const kartSichtbar = step > 0 || abst === 2;
+  $('#kart-box').hidden = !kartSichtbar;
+  if (kartSichtbar) $('#kart').textContent = step > N ? 0 : rest(leinwandKapital(), step, N);
   if (step === 0 && abst > 0) {
     P.innerHTML = abstPanel(logo, foot);
   } else if (step === 0) {
@@ -467,7 +477,7 @@ function renderPanel() {
     const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     const pts = (k.punkte || []).filter(Boolean);
     const kap = leinwandKapital();
-    P.innerHTML = `${logo}<div class="kicker">Kapitel ${step} von ${N} · neu in der Stadt: ${esc(k.haus)} · kostet jede:n ${kosten(kap, step, N)} ${esc(D.waehrung)}, übrig ${rest(kap, step, N)}</div><h1>${esc(k.titel)}</h1>${paras}
+    P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${paras}
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       ${mitKarten(step - 1) ? '<div class="karten">' + k.karten.slice(0, 4).map(c => `<div class="karte"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('') + '</div>' : ''}
       ${okBild(k.bild) ? `<img class="bild" alt="" src="${esc(k.bild)}">` : ''}${foot}`;
@@ -487,8 +497,10 @@ const mitKarten = i => !!(D.kapitel[i] && Array.isArray(D.kapitel[i].karten) && 
 function featRect(i = step - 1) {
   const L = $('#leinwand').getBoundingClientRect(), P = $('#panel').getBoundingClientRect();
   if (view !== 'leinwand' || P.top - L.top > 10 || P.width < 500) return null;
-  const w = Math.min(P.width * (mitKarten(i) ? 0.2 : 0.3), P.height * 0.55 * FEAT_AR), h = w / FEAT_AR;
-  return {x: P.right - L.left - w - Math.max(32, P.width * 0.04), y: P.top - L.top + (P.height - h) / 2, w, h};
+  /* Unten rechts, darunter Platz für den Namen (F14) */
+  const w = Math.min(P.width * (mitKarten(i) ? 0.16 : 0.2), P.height * 0.4 * FEAT_AR), h = w / FEAT_AR;
+  const unten = Math.max(84, P.height * 0.1);
+  return {x: P.right - L.left - w - Math.max(40, P.width * 0.04), y: P.bottom - L.top - h - unten, w, h};
 }
 function slotRect(i) {
   const svg = $('#city'), m = svg.getScreenCTM(), p = slotPos(i), L = $('#leinwand').getBoundingClientRect();
@@ -506,7 +518,7 @@ function showFeature(i, erscheinen) {
   const el = $('#feature'), F = featRect(i);
   el.getAnimations().forEach(a => a.cancel());
   if (i < 0 || !F || !D.kapitel[i]) { el.hidden = true; featIdx = -1; $('#panel').classList.remove('mit-haus'); return; }
-  featIdx = i; el.innerHTML = bigSVG(D.kapitel[i]); el.hidden = false;
+  featIdx = i; el.innerHTML = bigSVG(D.kapitel[i]) + `<div class="name">${esc(D.kapitel[i].haus || '')}</div>`; el.hidden = false;
   el.style.width = F.w + 'px'; el.style.height = F.h + 'px'; el.style.transform = `translate(${F.x}px,${F.y}px)`;
   $('#leinwand').style.setProperty('--feat-w', F.w + 'px'); $('#panel').classList.add('mit-haus');
   if (erscheinen && !ruhig) el.animate([
