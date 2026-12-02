@@ -75,6 +75,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .panel .kicker{color:var(--schiefer);font-size:clamp(16px,1.1vw,21px);margin-bottom:14px}
 /* Kapitelfolien: Titel oben, das grosse Haus steht unten rechts (F14) */
 .panel.kapitel{justify-content:flex-start;padding-top:clamp(40px,5vw,96px);padding-right:calc(var(--feat-w,0px) + 72px)}
+.panel.backup{justify-content:flex-start;padding-top:clamp(40px,5vw,96px);padding-right:clamp(130px,9vw,170px)}
 #feature .name{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:clamp(6px,.6vw,12px);white-space:nowrap;font:700 clamp(20px,1.5vw,28px)/1.1 var(--font);color:var(--petrol);background:var(--hell);padding:.25em .7em;border-radius:999px}
 .panel h1{font-size:clamp(36px,3.6vw,68px);color:var(--petrol)}
 .panel p{font-size:clamp(22px,1.7vw,32px);max-width:32em;margin:22px 0 0;color:var(--text)}
@@ -105,7 +106,9 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .ctrl{position:fixed;left:14px;bottom:12px;display:flex;gap:6px;align-items:center;background:rgba(26,60,69,.92);padding:6px;border-radius:999px;z-index:5;transition:opacity .3s;flex-wrap:wrap}
 .ctrl button,.ctrl a{background:transparent;color:#fff;min-height:36px;padding:0 14px;font-size:14px;font-weight:600;text-decoration:none;display:grid;place-items:center;border-radius:999px}
 .ctrl button:hover,.ctrl a:hover{background:var(--tief)}
-.ctrl .dots{display:flex;gap:5px;padding:0 6px}.ctrl .dots i{width:8px;height:8px;border-radius:50%;background:var(--schiefer)}.ctrl .dots i.on{background:var(--sand)}
+.ctrl .dots{display:flex;gap:5px;padding:0 6px;align-items:center}.ctrl .dots i{width:8px;height:8px;border-radius:50%;background:var(--schiefer)}.ctrl .dots i.on{background:var(--sand)}
+/* Backup-Folien (F21): abgesetzt und in anderer Farbe */
+.ctrl .dots i.bk{background:transparent;box-shadow:inset 0 0 0 1.5px var(--nebel)}.ctrl .dots i.bk.erst{margin-left:9px}.ctrl .dots i.bk.on{background:var(--nebel);box-shadow:none}
 .ctrl.weg{opacity:0}.ctrl.weg:hover{opacity:1}
 
 @media(max-width:900px){#leinwand.on{grid-template-columns:1fr;height:auto}.stage{height:62vw;min-height:300px}.panel{padding-bottom:110px}}
@@ -120,6 +123,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .kap h3{grid-column:1/-1;margin:0;font-size:17px}
 .kap label{font-size:13px;color:var(--schiefer);display:grid;gap:4px}
 .kap .wide{grid-column:1/-1}
+.e-zwischen{margin:26px 0 4px;font-size:20px}
 .kap input,.kap textarea,.kap select{font-size:16px;padding:10px;border:1px solid var(--nebel);border-radius:10px;color:var(--text);background:#fff;width:100%}
 .kap textarea{min-height:80px;resize:vertical}
 .sheet .bar{display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:-28px;background:#fff;padding:14px 0 4px}
@@ -172,7 +176,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
       <g id="people"></g>
       <g id="labels"></g>
     </svg>
-    <div class="hud"><div class="zahlen-oben"><div class="count"><b id="cnt">0</b>Bürger*innen</div><div class="count kart" id="kart-box" hidden><b id="kart">0</b>Kartoni pro Person</div></div><ul id="ticker"></ul></div>
+    <div class="hud"><div class="zahlen-oben"><div class="count"><b id="cnt">0</b>Bürger:innen</div><div class="count kart" id="kart-box" hidden><b id="kart">0</b>Kartoni pro Person</div></div><ul id="ticker"></ul></div>
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
   <div id="feature" hidden aria-hidden="true"></div>
@@ -188,15 +192,15 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 </div>
 
 <div id="handy" class="view">
-  <header class="h-top"><div class="logo hub" aria-label="the social hub">the<br>social<br>hub</div><div><h1 id="h-titel">Kinderstadt</h1><p>Dein Bürgerausweis</p></div></header>
+  <header class="h-top"><div class="logo hub" aria-label="the social hub">the<br>social<br>hub</div><div><h1 id="h-titel">Kinderstadt</h1><p>Dein Bürger:innenausweis</p></div></header>
   <main class="h-main">
     <form id="h-form">
       <label for="h-name">Wie heisst du?</label>
       <input id="h-name" maxlength="24" autocomplete="given-name" placeholder="Vorname" required>
-      <button class="btn" type="submit">Bürgerausweis holen</button>
+      <button class="btn" type="submit">Bürger:innenausweis holen</button>
     </form>
     <div id="ausweis" hidden>
-      <img id="h-img" alt="Dein Bürgerausweis">
+      <img id="h-img" alt="Dein Bürger:innenausweis">
       <p class="tipp">Bild lange drücken und sichern, dann bleibt dein Ausweis als Erinnerung.</p>
       <button class="link" id="h-neu" type="button">Neuen Ausweis machen</button>
     </div>
@@ -212,9 +216,13 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
   <p class="hint">Hier kannst du Titel, Text, Bild und Haus pro Kapitel ändern. Gespeichert wird in diesem Browser. Mit «Als Text kopieren» bekommst du alles als inhalt.json, um es dauerhaft einzusetzen.<br><b>Wichtig:</b> Die Handys der Gäste laden die Datei inhalt.json. Neue Kapitel, Kapiteltitel, Hausnamen und die Website erscheinen dort erst, wenn sie in inhalt.json übernommen sind. Texte, Aufzählungen und Bilder sieht nur die Leinwand.</p>
   <div class="kap allg"><h3>Schluss auf dem Handy</h3><label class="wide">Website-Knopf nach dem Aufruf (nur https, leer = kein Knopf)<input id="e-website" type="url" inputmode="url" placeholder="https://thesocialhub.ch"></label></div>
   <div id="kaps"></div>
+  <h2 class="e-zwischen">Backup-Folien nach dem Schluss</h2>
+  <p class="hint">Für Fragen aus dem Publikum. Sie kommen nach der Schlussfolie, bauen keine Häuser und schicken nichts an die Handys.</p>
+  <div id="backs"></div>
   <div class="bar">
     <button class="btn" id="e-save">Speichern</button>
     <button class="btn2" id="e-add">Kapitel hinzufügen</button>
+    <button class="btn2" id="e-add-b">Backup-Folie hinzufügen</button>
     <button class="btn2" id="e-copy">Als Text kopieren</button>
     <button class="btn2" id="e-reset">Zurück zur Datei</button>
     <button class="btn2" id="e-close">Schliessen</button>
@@ -227,9 +235,12 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okBild = b => typeof b === 'string' && (/^data:image\//.test(b) || /^[\w\-./]+\.(png|jpe?g|webp|gif|svg)$/i.test(b));
+/* Gendern immer mit Doppelpunkt (Bäcker:in, Bürger:innen), auch in älteren gespeicherten Daten */
+const gendern = t => String(t ?? '').replace(/([A-Za-zÄÖÜäöüß])\*(?=in)/g, '$1:');
+const gendernAlle = o => typeof o === 'string' ? gendern(o) : Array.isArray(o) ? o.map(gendernAlle) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, gendernAlle(v)])) : o;
 const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-let FILE = null, D = null, step = 0;
+let FILE = null, D = null, step = 0, backup = 0;
 const people = new Map();
 const FORMS = ['giebel','flach','turm','kuppel','saege','wohnhaus'];
 const FIGFARBEN = ['#C7AA81','#FFFFFF','#A6B9BF','#E3D2B8','#8FC1CC','#AF864C'];
@@ -424,7 +435,7 @@ function addPerson(p, neu = true) {
   if (neu) {
     const li = document.createElement('li');
     li.innerHTML = '<b></b> ist jetzt <span></span>';
-    li.querySelector('b').textContent = p.name; li.querySelector('span').textContent = p.job || 'Bürger*in';
+    li.querySelector('b').textContent = p.name; li.querySelector('span').textContent = gendern(p.job) || 'Bürger:in';
     const tk = $('#ticker'); tk.prepend(li); while (tk.children.length > 2) tk.lastChild.remove();
   }
   if (step === 0 || step === D.kapitel.length + 1) renderPanel();
@@ -476,7 +487,7 @@ function zoomCity(on) {
 
 /* ---------- Abstimmung über das Startkapital ----------
    Die Abstimmung ist eine eigene Folie nach der Startfolie (step 0): abst 0 = Startfolie, 1 = Abstimmung offen, 2 = Ergebnis.
-   Das Ergebnis (Mehrheit) ist das Startkapital auf jedem Bürgerausweis. Gleichstand: der höhere Betrag gilt. */
+   Das Ergebnis (Mehrheit) ist das Startkapital auf jedem Bürger:innenausweis. Gleichstand: der höhere Betrag gilt. */
 let abst = 0, kapital = null;
 const stimmen = new Map();
 const optionen = () => ((D.abstimmung && D.abstimmung.optionen) || [25, 50, 100]).map(Number);
@@ -499,11 +510,11 @@ function setAbst(a) {
   $('#leinwand').classList.toggle('start', step === 0 && abst === 0);
   zeichnePunkte(); renderPanel(); sync.step(step); speichereStand();
 }
-/* Die Leinwand merkt sich ihren Stand (Kapitel, Abstimmung, Startkapital, Stimmen, Bürger*innen).
+/* Die Leinwand merkt sich ihren Stand (Kapitel, Abstimmung, Startkapital, Stimmen, Bürger:innen).
    Lädt der Browser während des Pitches neu, geht es genau dort weiter. «Neu starten» löscht den Stand. */
 function speichereStand() {
   if (view !== 'leinwand' || !D) return;
-  LS.set('ks-stand', {step, abst, kapital, stimmen: [...stimmen], people: [...people.values()], sim: [...simNr], spaet: [...spaet]});
+  LS.set('ks-stand', {step, abst, kapital, stimmen: [...stimmen], people: [...people.values()], sim: [...simNr], spaet: [...spaet], backup});
 }
 function ladeStand() {
   const st = LS.get('ks-stand'); if (!st || typeof st !== 'object') return;
@@ -512,12 +523,25 @@ function ladeStand() {
   kapital = optionen().includes(+st.kapital) ? +st.kapital : null;
   (st.sim || []).forEach(nr => simNr.add(String(nr)));
   (st.spaet || []).forEach(k => spaet.add(String(k)));
+  backup = step === N + 1 ? Math.max(0, Math.min(anzBackup(), +st.backup || 0)) : 0;
   (st.stimmen || []).forEach(([nr, w]) => { if (optionen().includes(+w)) stimmen.set(String(nr), +w); });
   (st.people || []).forEach(p => p && p.name && addPerson({name: String(p.name).slice(0, 24), job: String(p.job || '').slice(0, 40), nr: String(p.nr || '').slice(0, 20)}, false));
 }
-function weiter() { if (step === 0 && abst < 2) setAbst(abst + 1); else go(step + 1); }
+/* Backup-Folien (F21) liegen hinter der Schlussfolie. Für Stadt, Handys und ntfy bleibt der Pitch beim Schluss. */
+const anzBackup = () => (D.backup || []).length;
+function zeigeBackup(b) {
+  backup = Math.max(0, Math.min(anzBackup(), b));
+  zeichnePunkte(); renderPanel(); speichereStand();
+}
+function weiter() {
+  const N = D.kapitel.length;
+  if (step === 0 && abst < 2) setAbst(abst + 1);
+  else if (step === N + 1) { if (backup < anzBackup()) zeigeBackup(backup + 1); }
+  else go(step + 1);
+}
 function zurueck() {
-  if (step === 1) { go(0); setAbst(2); }
+  if (step === D.kapitel.length + 1 && backup > 0) zeigeBackup(backup - 1);
+  else if (step === 1) { go(0); setAbst(2); }
   else if (step === 0 && abst > 0) setAbst(abst - 1);
   else go(step - 1);
 }
@@ -528,7 +552,9 @@ function kosten(kap, k, N) { return rest(kap, k - 1, N) - rest(kap, k, N); }
 const leinwandKapital = () => kapital || +D.startguthaben || 50;
 function zeichnePunkte() {
   const N = D.kapitel.length, aktiv = step === 0 ? (abst > 0 ? 1 : 0) : step + 1;
-  $('#dots').innerHTML = Array.from({length: N + 3}, (_, i) => `<i class="${i === aktiv ? 'on' : ''}"></i>`).join('');
+  const B = anzBackup(), pitch = backup > 0 ? -1 : aktiv;
+  $('#dots').innerHTML = Array.from({length: N + 3}, (_, i) => `<i class="${i === pitch ? 'on' : ''}"></i>`).join('')
+    + Array.from({length: B}, (_, b) => `<i class="bk${b === 0 ? ' erst' : ''}${b + 1 === backup ? ' on' : ''}" title="Backup-Folie ${b + 1}"></i>`).join('');
 }
 function abstPanel(logo, foot) {
   const z = zaehle(), total = stimmen.size, max = Math.max(1, ...z.values()), zu = abst === 2, e = zu ? ergebnis() : null;
@@ -543,10 +569,21 @@ function abstPanel(logo, foot) {
 /* ---------- Folien-Panel ---------- */
 /* Logo von thesocialhub (F13): gleich auf allen Folien und im Handy-Kopf */
 const LOGO = '<div class="logo hub" aria-label="the social hub">the<br>social<br>hub</div>';
+/* Titel, Text, Aufzählung, Karten und Bild einer Backup-Folie (wie ein Kapitel, aber ohne Haus) */
+function folieInhalt(k) {
+  k = k || {};
+  const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
+  const pts = (k.punkte || []).filter(Boolean), kt = Array.isArray(k.karten) ? k.karten.slice(0, 4) : [];
+  return `<h1>${esc(k.titel)}</h1>${paras}
+    ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
+    ${kt.length ? '<div class="karten">' + kt.map(c => `<div class="karte"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('') + '</div>' : ''}
+    ${okBild(k.bild) ? `<img class="bild" alt="" src="${esc(k.bild)}">` : ''}`;
+}
 function renderPanel() {
   const N = D.kapitel.length, P = $('#panel'), logo = LOGO;
-  const foot = `<footer><span>${step + 1}</span><span>${esc(D.stadtname)}</span></footer>`;
+  const foot = `<footer><span>${backup ? 'Backup ' + backup : step + 1}</span><span>${esc(D.stadtname)}</span></footer>`;
   P.classList.toggle('kapitel', step >= 1 && step <= N);
+  P.classList.toggle('backup', step === N + 1 && backup > 0);
   /* Kartoni pro Person oben links (F16): erst sichtbar, wenn das Startkapital feststeht */
   const kartSichtbar = step > 0 || abst === 2;
   $('#kart-box').hidden = !kartSichtbar;
@@ -569,9 +606,11 @@ function renderPanel() {
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       ${mitKarten(step - 1) ? '<div class="karten">' + k.karten.slice(0, 4).map(c => `<div class="karte"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('') + '</div>' : ''}
       ${okBild(k.bild) ? `<img class="bild" alt="" src="${esc(k.bild)}">` : ''}${foot}`;
+  } else if (backup > 0) {
+    P.innerHTML = `${logo}${folieInhalt(D.backup[backup - 1])}${foot}`;
   } else {
     P.innerHTML = `${logo}<h1>${esc(D.finale.titel)}</h1><p>${esc(D.finale.text)}</p>
-      <div class="zahlen"><div class="zahl"><b>${people.size}</b>Bürger*innen heute</div><div class="zahl"><b>${N}</b>Häuser gebaut</div><div class="zahl"><b>0</b>${esc(D.waehrung)} übrig</div></div>${foot}`;
+      <div class="zahlen"><div class="zahl"><b>${people.size}</b>Bürger:innen heute</div><div class="zahl"><b>${N}</b>Häuser gebaut</div><div class="zahl"><b>0</b>${esc(D.waehrung)} übrig</div></div>${foot}`;
   }
 }
 /* ---------- Grosses Haus des laufenden Kapitels ---------- */
@@ -630,6 +669,7 @@ function fly(i, from, to, fertig) {
 function go(s) {
   const N = D.kapitel.length, prev = step;
   step = Math.max(0, Math.min(N + 1, s));
+  backup = step === N + 1 ? Math.min(backup, anzBackup()) : 0;
   flights.forEach(a => { a.cancel(); a.effect?.target?.remove(); }); flights = []; inFlight.clear(); stoppeUmzug();
   if (prev === N + 1 && step !== N + 1) {
     /* Zoom sofort zurücksetzen, damit die Flugbahn zurück aus der Stadt stimmt */
@@ -671,11 +711,11 @@ async function ausweisBild(p) {
   x.fillStyle = '#1A3C45'; x.beginPath(); x.roundRect(0, 0, W, H, 36); x.fill();
   x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 3;
   [260, 330].forEach(r => { x.beginPath(); x.arc(W - 40, H + 40, r, 0, 7); x.stroke(); });
-  x.fillStyle = '#A6B9BF'; x.font = F(400, 26); x.fillText('Bürgerausweis', 64, 92);
+  x.fillStyle = '#A6B9BF'; x.font = F(400, 26); x.fillText('Bürger:innenausweis', 64, 92);
   x.fillStyle = '#fff'; x.font = F(700, 60); x.fillText(D.stadtname, 64, 160);
   const row = (l, v, y, big) => { x.fillStyle = '#A6B9BF'; x.font = F(400, 22); x.fillText(l, 64, y); x.fillStyle = '#fff'; x.font = F(700, big ? 52 : 36); x.fillText(v, 64, y + (big ? 56 : 44)); };
   const kap = LS.get('ks-kapital');
-  row('Name', p.name, 250, true); row('Beruf', p.job, 390); row('Startkapital', kap ? `${kap} ${D.waehrung}` : 'wird abgestimmt', 500);
+  row('Name', p.name, 250, true); row('Beruf', gendern(p.job), 390); row('Startkapital', kap ? `${kap} ${D.waehrung}` : 'wird abgestimmt', 500);
   if (kap && hStep > 0) { const r = rest(kap, hStep, D.kapitel.length); x.fillStyle = '#A6B9BF'; x.font = F(400, 22); x.fillText('Guthaben jetzt', 420, 500); x.fillStyle = r === 0 ? '#C7AA81' : '#fff'; x.font = F(700, 36); x.fillText(`${r} ${D.waehrung}`, 420, 544); }
   x.fillStyle = '#A6B9BF'; x.font = F(400, 20);
   x.fillText(`Nr. ${p.nr.slice(0, 4)} · ausgestellt am ${new Date().toLocaleDateString('de-CH')}`, 64, 616);
@@ -702,8 +742,8 @@ function handyAbst(st, a, kap) {
   if (st !== 0 || a === 0) { box.hidden = true; return; }
   box.hidden = false;
   const frage = (D.abstimmung && D.abstimmung.frage) || 'Wie viel Startkapital bekommt jede:r Bürger:in?';
-  if (a === 2 && kap) { box.innerHTML = `<h2>Die Stadt hat entschieden</h2><div class="ergebnis">${esc(kap)} ${esc(D.waehrung)} Startkapital für alle</div><p>Das steht jetzt auf deinem Bürgerausweis.</p>`; return; }
-  if (!me) { box.innerHTML = `<h2>${esc(frage)}</h2><p>Hol dir zuerst oben deinen Bürgerausweis, dann kannst du abstimmen.</p>`; return; }
+  if (a === 2 && kap) { box.innerHTML = `<h2>Die Stadt hat entschieden</h2><div class="ergebnis">${esc(kap)} ${esc(D.waehrung)} Startkapital für alle</div><p>Das steht jetzt auf deinem Bürger:innenausweis.</p>`; return; }
+  if (!me) { box.innerHTML = `<h2>${esc(frage)}</h2><p>Hol dir zuerst oben deinen Bürger:innenausweis, dann kannst du abstimmen.</p>`; return; }
   if (meine && meine.nr === me.nr && meine.runde === hRunde) { box.innerHTML = `<h2>Danke fürs Abstimmen!</h2><p>Deine Stimme: <b>${esc(meine.wahl)} ${esc(D.waehrung)}</b>. Das Ergebnis siehst du gleich auf der Leinwand.</p>`; return; }
   box.innerHTML = `<h2>${esc(frage)}</h2><div class="wahl">${optionen().map(o => `<button type="button" data-wahl="${o}">${o} ${esc(D.waehrung)}</button>`).join('')}</div>`;
 }
@@ -832,13 +872,22 @@ function editor() {
     <label>Hausform<select data-f="form">${FORMS.map(f => `<option${f === k.form ? ' selected' : ''}>${f}</option>`).join('')}</select></label>
     <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
   </div>`).join('');
+  $('#backs').innerHTML = (D.backup || []).map((k, b) => `<div class="kap" data-b="${b}">
+    <h3>Backup-Folie ${b + 1} <button class="link" type="button" data-weg-b>Diese Folie entfernen</button></h3>
+    <label class="wide">Titel<input data-f="titel" value="${esc(k.titel)}"></label>
+    <label class="wide">Text (neue Zeile = neuer Absatz)<textarea data-f="text">${esc(k.text)}</textarea></label>
+    <label class="wide">Aufzählung (eine Zeile pro Punkt, optional)<textarea data-f="punkte">${esc((k.punkte || []).join('\n'))}</textarea></label>
+    <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
+    <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
+  </div>`).join('') || '<p class="hint">Noch keine Backup-Folien.</p>';
   $('#e-website').value = D.website || '';
   $('#e-out').hidden = true; $('#sheet').hidden = false;
 }
+const folieAus = el => { const box = el.closest('.kap'); return !box ? null : box.dataset.b !== undefined ? (D.backup || [])[+box.dataset.b] : D.kapitel[+box.dataset.i]; };
 function readEditor() {
   D.website = $('#e-website').value.trim();
-  document.querySelectorAll('.kap[data-i]').forEach(el => {
-    const k = D.kapitel[+el.dataset.i];
+  document.querySelectorAll('.kap[data-i], .kap[data-b]').forEach(el => {
+    const k = folieAus(el); if (!k) return;
     el.querySelectorAll('[data-f]').forEach(f => {
       if (f.type === 'file') return;
       if (f.dataset.f === 'karten') { k.karten = f.value.split('\n').map(z => z.trim()).filter(Boolean).slice(0, 4).map(z => { const i = z.indexOf(':'); return i > 0 ? {titel: z.slice(0, i).trim(), text: z.slice(i + 1).trim()} : {titel: z, text: ''}; }); return; }
@@ -871,6 +920,7 @@ $('#leer').onclick = leeren;
 $('#edit').onclick = editor;
 $('#e-close').onclick = () => { $('#sheet').hidden = true; };
 $('#e-save').onclick = () => { readEditor(); if (!LS.set('ks-inhalt', D)) alertBox('Zu gross zum Speichern im Browser. Bitte kleinere Bilder verwenden.'); applyData(); $('#sheet').hidden = true; };
+$('#e-add-b').onclick = () => { readEditor(); (D.backup = D.backup || []).push({titel: 'Neue Backup-Folie', text: '', punkte: [], bild: ''}); editor(); };
 $('#e-add').onclick = () => { readEditor(); D.kapitel.push({titel: 'Neues Kapitel', text: '', punkte: [], bild: '', haus: 'Haus', form: FORMS[D.kapitel.length % FORMS.length]}); editor(); };
 $('#e-reset').onclick = () => { LS.del('ks-inhalt'); D = structuredClone(FILE); applyData(); editor(); };
 $('#e-copy').onclick = async () => {
@@ -878,11 +928,16 @@ $('#e-copy').onclick = async () => {
   try { await navigator.clipboard.writeText(t); $('#e-copy').textContent = 'Kopiert'; } catch (e) { out.value = t; out.hidden = false; out.select(); }
 };
 function alertBox(t) { const o = $('#e-out'); o.value = t; o.hidden = false; }
-$('#kaps').addEventListener('change', async e => {
-  const f = e.target; if (f.type !== 'file' || !f.files[0]) return;
-  readEditor(); D.kapitel[+f.closest('.kap').dataset.i].bild = await shrink(f.files[0]);
+['#kaps', '#backs'].forEach(sel => {
+  $(sel).addEventListener('change', async e => {
+    const f = e.target; if (f.type !== 'file' || !f.files[0]) return;
+    readEditor(); const k = folieAus(f); if (k) k.bild = await shrink(f.files[0]);
+  });
+  $(sel).addEventListener('click', e => {
+    if (e.target.matches('[data-weg]')) { readEditor(); const k = folieAus(e.target); if (k) k.bild = ''; editor(); }
+    if (e.target.matches('[data-weg-b]')) { readEditor(); D.backup.splice(+e.target.closest('.kap').dataset.b, 1); editor(); }
+  });
 });
-$('#kaps').addEventListener('click', e => { if (e.target.matches('[data-weg]')) { readEditor(); D.kapitel[+e.target.closest('.kap').dataset.i].bild = ''; editor(); } });
 
 $('#h-form').addEventListener('submit', e => {
   e.preventDefault();
@@ -912,10 +967,11 @@ ro.observe(document.body);
 window.addEventListener('hashchange', route);
 
 fetch('inhalt.json', {cache: 'no-store'}).then(r => r.json()).then(j => {
-  FILE = j; D = LS.get('ks-inhalt') || structuredClone(j);
+  FILE = j; D = gendernAlle(LS.get('ks-inhalt') || structuredClone(j));
   ['jobs', 'kapitel'].forEach(k => { if (!Array.isArray(D[k])) D[k] = FILE[k] || []; });
   D.intro = D.intro || {}; D.finale = D.finale || {};
   if (D.website === undefined) D.website = FILE.website || '';
+  if (!Array.isArray(D.backup)) D.backup = Array.isArray(FILE.backup) ? structuredClone(FILE.backup) : [];
   drawHouses(); drawMap(); $('#h-titel').textContent = D.stadtname;
   if (location.hash !== '#handy') ladeStand();
   route(); sync.live();

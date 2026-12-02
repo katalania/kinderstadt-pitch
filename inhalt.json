@@ -7,25 +7,25 @@
   "live_kanal": "kinderstadt-pitch-4826c03595a2",
   "intro": {
     "titel": "Willkommen in der Kinderstadt",
-    "text": "Scannt den QR-Code und holt euch euren Bürgerausweis. Ab jetzt seid ihr Bürger*innen dieser Stadt.",
+    "text": "Scannt den QR-Code und holt euch euren Bürgerausweis. Ab jetzt seid ihr Bürger:innen dieser Stadt.",
     "datum": ""
   },
   "jobs": [
-    "Bäcker*in",
-    "Journalist*in",
-    "Stadtgärtner*in",
-    "Bankdirektor*in",
-    "Architekt*in",
-    "Postbot*in",
-    "Richter*in",
-    "Kartonbauer*in",
-    "Radiomoderator*in",
-    "Ärzt*in",
-    "Lehrer*in",
-    "Köch*in",
-    "Gemeinderät*in",
-    "Malermeister*in",
-    "Stadtführer*in"
+    "Bäcker:in",
+    "Journalist:in",
+    "Stadtgärtner:in",
+    "Bankdirektor:in",
+    "Architekt:in",
+    "Postbot:in",
+    "Richter:in",
+    "Kartonbauer:in",
+    "Radiomoderator:in",
+    "Ärzt:in",
+    "Lehrer:in",
+    "Köch:in",
+    "Gemeinderät:in",
+    "Malermeister:in",
+    "Stadtführer:in"
   ],
   "kapitel": [
     {
@@ -139,6 +139,26 @@
     "titel": "Eine Stadt. Und bald viele.",
     "text": "Heute habt ihr eine Stadt gebaut. Damit neue Kinderstädte gebaut werden können, brauchen wir eure Unterstützung."
   },
+  "backup": [
+    {
+      "titel": "Budget im Detail",
+      "text": "Platzhalter: Inhalt folgt.",
+      "punkte": [],
+      "bild": ""
+    },
+    {
+      "titel": "Ablauf der Kinderstadt",
+      "text": "Platzhalter: Inhalt folgt.",
+      "punkte": [],
+      "bild": ""
+    },
+    {
+      "titel": "Team und Partner",
+      "text": "Platzhalter: Inhalt folgt.",
+      "punkte": [],
+      "bild": ""
+    }
+  ],
   "abstimmung": {
     "frage": "Wie viel Startkapital bekommt jede:r Bürger:in?",
     "optionen": [
