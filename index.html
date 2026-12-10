@@ -159,6 +159,17 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .h-kasse .aufruf{font-size:19px;font-weight:700;color:var(--petrol);margin-top:12px}
 .h-kasse .web-knopf{display:block;margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--tief);color:#fff;font-size:19px;font-weight:700;text-align:center;text-decoration:none}
 .h-kasse .web-knopf:active{background:var(--teal)}
+.h-kasse .web-knopf.pdf{background:var(--bronze)}.h-kasse .web-knopf.pdf:active{background:var(--sand)}
+/* Check-out (F22): Schieberegler wie beim Entsperren */
+.checkout{margin-top:20px;border-top:1px solid #e3e3e3;padding-top:16px}
+.checkout .hinweis{margin:0 0 10px;font-size:16px;color:var(--text)}
+.regler{position:relative;height:64px;border-radius:32px;background:var(--hell);box-shadow:inset 0 0 0 2px var(--nebel);overflow:hidden;user-select:none;-webkit-user-select:none}
+.regler .spur{position:absolute;inset:0 0 0 0;width:0;background:var(--nebel);border-radius:32px}
+.regler .txt{position:absolute;inset:0;display:grid;place-items:center;padding-left:56px;font-size:18px;font-weight:700;color:var(--petrol);pointer-events:none}
+.regler .knopf{position:absolute;left:4px;top:4px;width:56px;height:56px;min-height:0;padding:0;border-radius:50%;background:var(--tief);color:#fff;font-size:26px;line-height:1;touch-action:none;cursor:grab}
+.regler.zurueck .knopf,.regler.zurueck .spur{transition:transform .25s ease,width .25s ease}
+.abschied{text-align:center}.abschied h2{font-size:23px}
+.abschied .link{margin-top:10px}
 .link{background:none;color:var(--teal);padding:0;min-height:40px;font-weight:600;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -213,8 +224,8 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 
 <div class="sheet" id="sheet" hidden><div>
   <h2>Folieninhalte</h2>
-  <p class="hint">Hier kannst du Titel, Text, Bild und Haus pro Kapitel ändern. Gespeichert wird in diesem Browser. Mit «Als Text kopieren» bekommst du alles als inhalt.json, um es dauerhaft einzusetzen.<br><b>Wichtig:</b> Die Handys der Gäste laden die Datei inhalt.json. Neue Kapitel, Kapiteltitel, Hausnamen und die Website erscheinen dort erst, wenn sie in inhalt.json übernommen sind. Texte, Aufzählungen und Bilder sieht nur die Leinwand.</p>
-  <div class="kap allg"><h3>Schluss auf dem Handy</h3><label class="wide">Website-Knopf nach dem Aufruf (nur https, leer = kein Knopf)<input id="e-website" type="url" inputmode="url" placeholder="https://thesocialhub.ch"></label></div>
+  <p class="hint">Hier kannst du Titel, Text, Bild und Haus pro Kapitel ändern. Gespeichert wird in diesem Browser. Mit «Als Text kopieren» bekommst du alles als inhalt.json, um es dauerhaft einzusetzen.<br><b>Wichtig:</b> Die Handys der Gäste laden die Datei inhalt.json. Neue Kapitel, Kapiteltitel, Hausnamen, die Website und das PDF erscheinen dort erst, wenn sie in inhalt.json übernommen sind. Texte, Aufzählungen und Bilder sieht nur die Leinwand.</p>
+  <div class="kap allg"><h3>Schluss auf dem Handy</h3><label class="wide">Website-Knopf nach dem Aufruf (nur https, leer = kein Knopf)<input id="e-website" type="url" inputmode="url" placeholder="https://thesocialhub.ch"></label><label class="wide">PDF der Folien beim Check-out (Dateiname im Ordner app, z.&nbsp;B. kinderstadt-folien.pdf, oder https-Adresse; leer = kein PDF-Knopf)<input id="e-pdf" type="text" inputmode="url" placeholder="kinderstadt-folien.pdf"></label></div>
   <div id="kaps"></div>
   <h2 class="e-zwischen">Backup-Folien nach dem Schluss</h2>
   <p class="hint">Für Fragen aus dem Publikum. Sie kommen nach der Schlussfolie, bauen keine Häuser und schicken nichts an die Handys.</p>
@@ -759,6 +770,46 @@ function webKnopf() {
   const u = D.website.trim(); let host = u; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) {}
   return `<a class="web-knopf" href="${esc(u)}" target="_blank" rel="noopener">${esc(host)} besuchen</a>`;
 }
+/* Check-out (F22): nur auf dem Handy, ab der Schlussfolie. Schieberegler, danach Abschiedskarte mit PDF und Website.
+   Gespeichert pro Runde (ks-checkout), schickt nichts an die Leinwand. */
+const okPdf = u => typeof u === 'string' && (okWeb(u) || /^[\w][\w\-. ]*\.pdf$/i.test(u.trim()));
+function pdfKnopf() {
+  if (!okPdf(D.pdf)) return '';
+  const u = D.pdf.trim(), fremd = okWeb(u);
+  return `<a class="web-knopf pdf" href="${esc(fremd ? u : encodeURI(u))}" ${fremd ? 'target="_blank" rel="noopener"' : `download="${esc(u)}"`}>Folien als PDF herunterladen</a>`;
+}
+const ausgecheckt = () => { const c = LS.get('ks-checkout'); return !!c && c.runde === hRunde; };
+let coModus = '';
+function handyCheckout(box) {
+  const co = ausgecheckt(), modus = co ? 'karte' : 'regler', el = box.querySelector('.checkout');
+  if (el && coModus === modus) return; coModus = modus;
+  el && el.remove();
+  const d = document.createElement('div'); d.className = 'checkout';
+  if (co) {
+    d.classList.add('abschied');
+    d.innerHTML = `<h2>Danke für deinen Besuch in der Kinderstadt!</h2><p>Du hast die Kinderstadt verlassen.${pdfKnopf() ? ' Hier kannst du die Folien mitnehmen.' : ''}${webKnopf() ? ' Mehr über uns erfährst du auf unserer Website.' : ''}</p>${pdfKnopf()}${webKnopf()}<button class="link" type="button" data-zurueck>zurück in die Kinderstadt</button>`;
+    d.querySelector('[data-zurueck]').onclick = () => { LS.del('ks-checkout'); handyCheckout(box); };
+  } else {
+    d.innerHTML = `<p class="hinweis">Fertig? Zum Verlassen den Knopf nach rechts ziehen.</p><div class="regler"><div class="spur"></div><div class="txt">Kinderstadt verlassen</div><button class="knopf" type="button" aria-label="Kinderstadt verlassen (nach rechts ziehen oder Enter)">➜</button></div>`;
+    regler(d.querySelector('.regler'), () => { LS.set('ks-checkout', {runde: hRunde, zeit: Date.now()}); handyCheckout(box); box.querySelector('.abschied')?.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  }
+  box.append(d);
+}
+function regler(r, fertig) {
+  const k = r.querySelector('.knopf'), sp = r.querySelector('.spur');
+  let x0 = null, x = 0, id = null;
+  const max = () => r.clientWidth - k.offsetWidth - 8;
+  const setze = v => { x = Math.max(0, Math.min(max(), v)); k.style.transform = `translateX(${x}px)`; sp.style.width = (x + k.offsetWidth / 2 + 4) + 'px'; };
+  k.addEventListener('pointerdown', e => { id = e.pointerId; x0 = e.clientX - x; r.classList.remove('zurueck'); try { k.setPointerCapture(id); } catch (err) {} e.preventDefault(); });
+  k.addEventListener('pointermove', e => { if (x0 !== null && e.pointerId === id) setze(e.clientX - x0); });
+  const los = e => {
+    if (x0 === null || e.pointerId !== id) return; x0 = null;
+    if (x >= max() * 0.92) { setze(max()); fertig(); return; }
+    r.classList.add('zurueck'); setze(0);
+  };
+  k.addEventListener('pointerup', los); k.addEventListener('pointercancel', los);
+  k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fertig(); } });
+}
 /* Kasse auf dem Handy: Guthaben sinkt mit jedem Haus, am Schluss 0 und der Aufruf. */
 let hRest = null;
 function handyKasse(st) {
@@ -768,6 +819,7 @@ function handyKasse(st) {
   box.hidden = false;
   if (st > N) {
     box.innerHTML = `<h2>Dein Guthaben</h2><div class="betrag null">0 ${esc(D.waehrung)}</div><p>Alle ${N} Häuser sind gebaut, dein Startkapital von ${esc(kap)} ${esc(D.waehrung)} steckt jetzt in der Kinderstadt.</p><p class="aufruf">Damit neue Kinderstädte gebaut werden können, brauchen wir eure Unterstützung.</p>${webKnopf()}`;
+    coModus = ''; handyCheckout(box);
   } else {
     const k = D.kapitel[st - 1];
     box.innerHTML = `<h2>Dein Guthaben</h2><div class="betrag${r === 0 ? ' null' : ''}">${r} ${esc(D.waehrung)}</div><p>${esc(k.haus)} wird gebaut und kostet dich ${kosten(kap, st, N)} ${esc(D.waehrung)}.</p>`;
@@ -881,11 +933,13 @@ function editor() {
     <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
   </div>`).join('') || '<p class="hint">Noch keine Backup-Folien.</p>';
   $('#e-website').value = D.website || '';
+  $('#e-pdf').value = D.pdf || '';
   $('#e-out').hidden = true; $('#sheet').hidden = false;
 }
 const folieAus = el => { const box = el.closest('.kap'); return !box ? null : box.dataset.b !== undefined ? (D.backup || [])[+box.dataset.b] : D.kapitel[+box.dataset.i]; };
 function readEditor() {
   D.website = $('#e-website').value.trim();
+  D.pdf = $('#e-pdf').value.trim();
   document.querySelectorAll('.kap[data-i], .kap[data-b]').forEach(el => {
     const k = folieAus(el); if (!k) return;
     el.querySelectorAll('[data-f]').forEach(f => {
@@ -971,6 +1025,7 @@ fetch('inhalt.json', {cache: 'no-store'}).then(r => r.json()).then(j => {
   ['jobs', 'kapitel'].forEach(k => { if (!Array.isArray(D[k])) D[k] = FILE[k] || []; });
   D.intro = D.intro || {}; D.finale = D.finale || {};
   if (D.website === undefined) D.website = FILE.website || '';
+  if (D.pdf === undefined) D.pdf = FILE.pdf || '';
   if (!Array.isArray(D.backup)) D.backup = Array.isArray(FILE.backup) ? structuredClone(FILE.backup) : [];
   drawHouses(); drawMap(); $('#h-titel').textContent = D.stadtname;
   if (location.hash !== '#handy') ladeStand();
