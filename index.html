@@ -225,7 +225,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 <div class="sheet" id="sheet" hidden><div>
   <h2>Folieninhalte</h2>
   <p class="hint">Hier kannst du Titel, Text, Bild und Haus pro Kapitel ändern. Gespeichert wird in diesem Browser. Mit «Als Text kopieren» bekommst du alles als inhalt.json, um es dauerhaft einzusetzen.<br><b>Wichtig:</b> Die Handys der Gäste laden die Datei inhalt.json. Neue Kapitel, Kapiteltitel, Hausnamen, die Website und das PDF erscheinen dort erst, wenn sie in inhalt.json übernommen sind. Texte, Aufzählungen und Bilder sieht nur die Leinwand.</p>
-  <div class="kap allg"><h3>Schluss auf dem Handy</h3><label class="wide">Website-Knopf nach dem Aufruf (nur https, leer = kein Knopf)<input id="e-website" type="url" inputmode="url" placeholder="https://thesocialhub.ch"></label><label class="wide">PDF der Folien beim Check-out (Dateiname im Ordner app, z.&nbsp;B. kinderstadt-folien.pdf, oder https-Adresse; leer = kein PDF-Knopf)<input id="e-pdf" type="text" inputmode="url" placeholder="kinderstadt-folien.pdf"></label></div>
+  <div class="kap allg"><h3>Schluss auf dem Handy</h3><label class="wide">Website-Knopf auf der Abschiedskarte nach dem Check-out (nur https, leer = kein Knopf)<input id="e-website" type="url" inputmode="url" placeholder="https://thesocialhub.ch"></label><label class="wide">PDF der Folien beim Check-out (Dateiname im Ordner app, z.&nbsp;B. kinderstadt-folien.pdf, oder https-Adresse; leer = kein PDF-Knopf)<input id="e-pdf" type="text" inputmode="url" placeholder="kinderstadt-folien.pdf"></label></div>
   <div id="kaps"></div>
   <h2 class="e-zwischen">Backup-Folien nach dem Schluss</h2>
   <p class="hint">Für Fragen aus dem Publikum. Sie kommen nach der Schlussfolie, bauen keine Häuser und schicken nichts an die Handys.</p>
@@ -763,7 +763,7 @@ $('#h-abst').addEventListener('click', e => {
   const wahl = +b.dataset.wahl; LS.set('ks-stimme', {nr: me.nr, wahl, runde: hRunde}); sync.stimme(me.nr, wahl);
   handyAbst(hStep, hAbst, null);
 });
-/* Link zu thesocialhub (F19): nur auf dem Handy, am Schluss direkt nach dem Aufruf. Nur https-Adressen. */
+/* Link zu thesocialhub (F19): nur auf dem Handy, seit F22 erst auf der Abschiedskarte nach dem Check-out. Nur https-Adressen. */
 const okWeb = u => typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u.trim());
 function webKnopf() {
   if (!okWeb(D.website)) return '';
@@ -818,7 +818,7 @@ function handyKasse(st) {
   const r = rest(kap, st, N);
   box.hidden = false;
   if (st > N) {
-    box.innerHTML = `<h2>Dein Guthaben</h2><div class="betrag null">0 ${esc(D.waehrung)}</div><p>Alle ${N} Häuser sind gebaut, dein Startkapital von ${esc(kap)} ${esc(D.waehrung)} steckt jetzt in der Kinderstadt.</p><p class="aufruf">Damit neue Kinderstädte gebaut werden können, brauchen wir eure Unterstützung.</p>${webKnopf()}`;
+    box.innerHTML = `<h2>Dein Guthaben</h2><div class="betrag null">0 ${esc(D.waehrung)}</div><p>Alle ${N} Häuser sind gebaut, dein Startkapital von ${esc(kap)} ${esc(D.waehrung)} steckt jetzt in der Kinderstadt.</p><p class="aufruf">Damit neue Kinderstädte gebaut werden können, brauchen wir eure Unterstützung.</p>`;
     coModus = ''; handyCheckout(box);
   } else {
     const k = D.kapitel[st - 1];
