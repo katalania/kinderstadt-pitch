@@ -92,6 +92,96 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .fotos figcaption{font-size:clamp(21.5px,1.2vw,24px);color:var(--schiefer);margin-top:6px;line-height:1.25}
 .fotos.einzeln{display:block}
 .fotos.einzeln img{width:auto;max-width:100%;max-height:min(64vh,calc(100vh - 300px));aspect-ratio:auto;object-fit:contain;background:none;border-radius:0}
+/* ---------- Layouts nach der PowerPoint (F23): füllen die Höhe bis zur Fusszeile ---------- */
+.lay{flex:1 1 auto;min-height:0;margin:clamp(16px,2.2vh,32px) 0 clamp(26px,3.4vh,46px);display:grid;gap:clamp(10px,1.4vh,18px);--fs:clamp(21.5px,1.45vw,29px);--fh:clamp(24px,1.85vw,36px);font-size:var(--fs);line-height:1.3}
+.lay b,.lay strong{font-weight:700}
+.lay .sub{display:block;font-size:max(15px,.72em);font-weight:400;opacity:.85;margin-top:2px}
+.c1{background:var(--petrol);color:#fff}.c2{background:var(--teal);color:#fff}.c3{background:var(--sand);color:var(--petrol)}.c4{background:var(--tief);color:#fff}.c5{background:var(--bronze);color:#fff}.c6{background:var(--nebel);color:var(--petrol)}
+/* Ebenen */
+.lay-ebenen{grid-template-rows:auto auto 1fr}
+.lay-ebenen .balken{border-radius:8px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);align-items:center;gap:20px;padding:clamp(12px,1.8vh,22px) clamp(16px,1.6vw,28px)}
+.lay-ebenen .balken b{font-size:var(--fh)}
+.lay-ebenen .kasten{background:var(--hell);border-radius:8px;padding:clamp(12px,1.8vh,22px) clamp(16px,1.6vw,28px);display:flex;flex-direction:column;min-height:0}
+.lay-ebenen .kasten>b{font-size:var(--fh);color:var(--petrol)}
+.lay-ebenen .leute{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:center;gap:12px;text-align:center;margin-top:8px}
+.lay-ebenen .leute i{display:grid;place-items:center;width:clamp(56px,5.2vw,96px);aspect-ratio:1;border-radius:50%;background:var(--tief);color:#fff;font-style:normal;font-size:var(--fh);margin:0 auto 8px}
+.lay-ebenen .leute b{display:block;color:var(--petrol)}.lay-ebenen .leute span{color:var(--schiefer);font-size:.85em}
+/* Spalten */
+.lay-spalten{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(12px,1.4vw,24px);max-height:min(100%,760px);font-size:calc(var(--fs)*1.08)}
+.lay-spalten .sp{border-radius:8px;padding:clamp(18px,2.4vh,36px) clamp(16px,1.6vw,30px)}
+.lay-spalten .sp b{display:block;font-size:var(--fh);line-height:1.2;margin-bottom:clamp(12px,2vh,28px)}
+/* Stufen */
+.lay-stufen{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:0}
+.lay-stufen .stufe{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0}
+.lay-stufen .kopf{border-radius:8px;text-align:center;font-size:calc(var(--fh)*1.25);font-weight:700;padding:clamp(10px,1.8vh,22px) 12px}
+.lay-stufen .inhalt{border-radius:8px;display:grid;place-content:center;text-align:center;padding:16px;gap:4px}
+.lay-stufen .lab{text-align:center;font-weight:700;padding-top:6px}
+.lay-stufen .pfeil{display:grid;place-items:center;padding:0 clamp(10px,1.6vw,30px)}
+.lay-stufen .pfeil svg{width:clamp(50px,5vw,96px);height:auto}
+.lay-stufen.mit-pfeil{grid-auto-columns:auto}.lay-stufen.mit-pfeil .stufe{width:100%}
+/* Ablauf */
+.lay-ablauf{grid-template-rows:1fr auto;align-content:center}
+.lay-ablauf ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative;align-self:center}
+.lay-ablauf ol::before{content:"";position:absolute;left:8%;right:8%;top:calc(clamp(64px,5.6vw,104px)/2);height:3px;background:var(--petrol)}
+.lay-ablauf li{text-align:center;font-weight:700;position:relative;padding:0 4px;font-size:clamp(17px,1.35vw,26px);overflow-wrap:anywhere}
+.lay-ablauf li i{display:grid;place-items:center;width:clamp(64px,5.6vw,104px);aspect-ratio:1;border-radius:50%;font-style:normal;font-weight:400;font-size:calc(var(--fh)*1.2);margin:0 auto 12px}
+.lay-ablauf .notiz{background:var(--hell);border-radius:8px;padding:clamp(12px,1.8vh,22px) clamp(16px,1.6vw,28px)}
+.lay-ablauf .notiz p,.lay-matrix .band p{margin:0;font-size:inherit;max-width:none}
+/* Fotos */
+.lay-fotos{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(6px,.6vw,10px);position:relative}
+.lay-fotos.gross{grid-template-columns:2fr repeat(calc(var(--n,4) - 1),minmax(0,1fr))}
+.lay-fotos figure{margin:0;position:relative;min-height:0;overflow:hidden;border-radius:6px}
+.lay-fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.lay-fotos figcaption{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);background:rgba(26,60,69,.88);color:#fff;font-size:clamp(15px,1.05vw,21px);padding:4px 10px;border-radius:4px}
+.lay-fotos .schild{position:absolute;left:clamp(14px,1.4vw,26px);top:clamp(14px,1.4vw,26px);background:var(--petrol);color:#fff;padding:8px 16px;border-radius:4px;font-size:clamp(18px,1.15vw,23px);z-index:1}
+/* Kreise */
+.lay-kreise{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);max-height:min(100%,620px)}
+.lay-kreise .kk{background:var(--hell);border-radius:8px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(14px,1.4vw,26px);padding:clamp(14px,2vh,28px) clamp(16px,1.6vw,28px)}
+.lay-kreise .kk i{width:clamp(56px,4.6vw,88px);aspect-ratio:1;border-radius:50%}
+.lay-kreise .kk b{display:block;font-size:var(--fh);margin-bottom:6px}.lay-kreise .kk strong{display:block}
+/* Matrix */
+.lay-matrix{font-size:clamp(17px,1.3vw,29px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:clamp(14px,1.6vw,30px)}
+.lay-matrix .feld{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;font-size:.88em}
+.lay-matrix .achse-y{grid-row:1/3;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;color:var(--petrol);display:flex;justify-content:space-between;padding:0 6px;border-right:2px solid var(--petrol);margin-right:8px}
+.lay-matrix .quad{grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.lay-matrix .q{background:#dfe7ea;border-radius:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:8px;text-align:center;position:relative}
+.lay-matrix .q small{position:absolute;bottom:6px;left:0;right:0;color:var(--schiefer);font-size:.78em}
+.lay-matrix .q span::before{content:"";display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--teal);margin-right:6px;vertical-align:-.05em}
+.lay-matrix .q span.gold{font-weight:700}.lay-matrix .q span.gold::before{background:var(--bronze)}
+.lay-matrix .achse-x{grid-column:2;display:flex;justify-content:space-between;border-top:2px solid var(--petrol);margin-top:8px;padding-top:4px;color:var(--petrol)}
+.lay-matrix .liste{background:var(--hell);border-radius:8px;padding:clamp(10px,1.6vh,20px) clamp(14px,1.4vw,24px);display:flex;flex-direction:column;justify-content:space-around;font-size:.9em;list-style:none;margin:0}
+.lay-matrix .liste .sub{font-size:max(15px,.85em)}
+.lay-matrix .liste li{padding-left:1.1em;position:relative}.lay-matrix .liste li::before{content:"";position:absolute;left:0;top:.35em;width:.65em;height:.65em;border-radius:50%;background:var(--teal)}
+.lay-matrix .band{grid-column:1/-1;background:var(--petrol);color:#fff;border-radius:8px;display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(14px,1.6vw,30px);padding:clamp(12px,1.8vh,22px) clamp(16px,1.6vw,28px);font-size:.85em}
+.lay-matrix .band b{display:block;font-size:1.1em}.lay-matrix .band b.gold{color:var(--sand)}
+.lay-matrix .band b i{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--bronze);margin-right:8px;vertical-align:-.05em}
+/* Liste */
+.lay-liste{grid-template-rows:repeat(var(--n,4),minmax(0,1fr)) auto;max-height:min(100%,760px)}
+.lay-liste .zeile{background:var(--hell);border-radius:6px;display:grid;grid-template-columns:auto minmax(0,.9fr) minmax(0,1.3fr);align-items:center;gap:clamp(12px,1.2vw,22px);padding:8px clamp(14px,1.4vw,24px)}
+.lay-liste .zeile i{display:grid;place-items:center;width:1.6em;aspect-ratio:1;border-radius:50%;font-style:normal;font-size:.85em;font-weight:700}
+.lay-liste .unten{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(10px,1vw,16px);margin-top:clamp(8px,1.6vh,24px)}
+.lay-liste .unten div{border-radius:6px;padding:clamp(12px,1.8vh,22px) clamp(16px,1.6vw,26px)}
+.lay-liste .unten b{display:block}.lay-liste .unten b::before{content:"";display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--sand);margin-right:10px}
+.lay-liste .unten span{opacity:.9}
+/* Zeitachse */
+.lay-zeit{grid-template-rows:auto 1fr;font-size:clamp(17px,1.35vw,29px)}
+.lay-zeit .vision{margin:0;font-size:inherit;max-width:none}
+.lay-zeit ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(14px,1.6vw,30px);position:relative;align-content:start;padding-top:clamp(6px,2vh,30px)}
+.lay-zeit ol::before{content:"";position:absolute;left:clamp(30px,2.6vw,50px);right:16%;top:calc(clamp(6px,2vh,30px) + clamp(60px,5vw,96px)/2);height:3px;background:var(--teal)}
+.lay-zeit li i{display:block;width:clamp(60px,5vw,96px);aspect-ratio:1;border-radius:50%;position:relative;margin-bottom:14px}
+.lay-zeit li .jahr{display:block;font-size:calc(var(--fh)*1.3);font-weight:700}
+.lay-zeit li b{display:block;font-size:var(--fh);margin:2px 0 8px}
+/* Pakete */
+.lay-pakete{grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));column-gap:clamp(12px,1.2vw,22px);row-gap:clamp(6px,1.2vh,14px)}
+.lay-pakete .kopf{font-weight:700;font-size:var(--fs);color:var(--petrol);padding-left:12px}
+.lay-pakete .paket{border-radius:6px;padding:clamp(14px,2vh,30px) clamp(16px,1.6vw,28px);display:flex;flex-direction:column;justify-content:center;max-height:340px}
+.lay-pakete .paket .gzahl{font-size:calc(var(--fh)*1.8);font-weight:700;line-height:1}
+.lay-pakete .paket b{display:block;margin:4px 0 12px}
+.lay-pakete .unter{grid-column:1/-1;color:var(--teal);font-weight:700;font-size:var(--fh)}
+.lay-pakete .preis{grid-column:1/-1;background:var(--hell);border-radius:6px;padding:clamp(12px,1.8vh,22px) clamp(16px,1.6vw,26px)}
+.lay-pakete .preis ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 30px;font-size:inherit;font-weight:700}
+.lay-pakete .preis li::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;background:var(--teal);margin-right:8px}
+.lay-pakete .notiz{grid-column:1/-1;color:var(--schiefer);font-size:max(16px,.75em)}
 .panel .bild{width:clamp(120px,13vw,200px);aspect-ratio:1;border-radius:50%;object-fit:cover;margin-top:24px;box-shadow:0 0 0 6px var(--hell)}
 .panel footer{position:absolute;left:clamp(24px,3.4vw,56px);bottom:22px;font-size:13px;color:var(--schiefer);display:flex;gap:28px}
 .qr{margin-top:24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
@@ -594,9 +684,67 @@ function fotosHTML(k) {
   return `<div class="fotos${fs.length === 1 ? ' einzeln' : ''}" style="--n:${fs.length}">` + fs.map(f => `<figure><img alt="${esc(f.text)}" src="${esc(f.src)}" decoding="async">${f.text ? `<figcaption>${esc(f.text)}</figcaption>` : ''}</figure>`).join('') + '</div>';
 }
 const kartenHTML = kt => kt.length ? `<div class="karten${kt.length === 3 ? ' n3' : ''}">` + kt.map(c => `<div class="karte"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('') + '</div>' : '';
+/* ---------- Layouts nach der PowerPoint (F23) ----------
+   Alle Inhalte kommen aus den bekannten Feldern (titel, text, punkte, karten, fotos), damit der Editor weiter funktioniert. */
+const LAYOUTS = {
+  '': 'Standard', ebenen: 'Ebenen (Team)', spalten: 'Spalten', stufen: 'Stufen mit Pfeil', ablauf: 'Ablauf (Kreise auf Linie)', fotos: 'Fotos als Collage',
+  kreise: 'Kästen mit Kreis', matrix: 'Matrix', liste: 'Nummerierte Liste', zeitachse: 'Zeitachse', pakete: 'Pakete'
+};
+const vorPunkt = t => { const i = String(t || '').indexOf(' · '); return i < 0 ? [String(t || ''), ''] : [t.slice(0, i), t.slice(i + 3)]; };
+const zeilen = t => String(t || '').split(/\n+/).map(z => z.trim()).filter(Boolean);
+const doppel = t => { const i = String(t || '').indexOf(': '); return i < 0 ? [String(t || ''), ''] : [t.slice(0, i), t.slice(i + 2)]; };
+const FARBEN = ['c1', 'c2', 'c3'], KETTE = ['c1', 'c4', 'c2', 'c6', 'c5', 'c3'];
+const PFEIL = '<svg viewBox="0 0 100 44" aria-hidden="true"><path d="M0 14h70V0l30 22-30 22V30H0z" fill="#C7AA81"/></svg>';
+function layoutHTML(k) {
+  const kt = Array.isArray(k.karten) ? k.karten : [], pts = (k.punkte || []).filter(Boolean);
+  switch (k.layout) {
+    case 'ebenen': {
+      const reihen = kt.slice(0, -1), box = kt[kt.length - 1] || {titel: ''};
+      const kopf = c => { const [a, b] = vorPunkt(c.titel); return `<div><b>${esc(a)}</b>${b ? `<span class="sub">${esc(b)}</span>` : ''}</div>`; };
+      return `<div class="lay lay-ebenen">${reihen.map((c, i) => `<div class="balken ${i % 2 ? 'c2' : 'c1'}">${kopf(c)}<div>${esc(c.text)}</div></div>`).join('')}
+        <div class="kasten">${kopf(box).replace('<div>', '').replace(/<\/div>$/, '')}<div class="leute">${pts.map(p => { const [n, r] = doppel(p); return `<div><i>${esc(n.trim().charAt(0))}</i><b>${esc(n)}</b><span>${esc(r)}</span></div>`; }).join('')}</div></div></div>`;
+    }
+    case 'spalten':
+      return `<div class="lay lay-spalten">${kt.map((c, i) => `<div class="sp ${FARBEN[i % 3]}"><b>${esc(c.titel)}</b>${esc(c.text)}</div>`).join('')}</div>`;
+    case 'stufen':
+      return `<div class="lay lay-stufen${kt.length === 2 ? ' mit-pfeil' : ''}" style="${kt.length === 2 ? 'grid-template-columns:1fr auto 1fr' : ''}">${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel);
+        return `${i ? `<div class="pfeil">${PFEIL}</div>` : ''}<div class="stufe"><div class="kopf c1">${esc(a)}</div><div class="inhalt c2">${String(c.text).split(/,\s*/).map(t => `<span>${esc(t)}</span>`).join('')}</div><div class="lab">${esc(b)}</div></div>`; }).join('')}</div>`;
+    case 'ablauf':
+      return `<div class="lay lay-ablauf"><ol>${pts.map((p, i) => `<li><i class="${KETTE[i % 6]}">${i + 1}</i>${esc(p.replace(/^\d+[.)]?\s+/, ''))}</li>`).join('')}</ol>${k.text ? `<div class="notiz">${zeilen(k.text).map(z => `<p>${esc(z)}</p>`).join('')}</div>` : ''}</div>`;
+    case 'fotos': {
+      const fs = okFotos(k);
+      return `<div class="lay lay-fotos${fs.length > 2 ? ' gross' : ''}" style="--n:${fs.length}">${k.text ? `<div class="schild">${esc(zeilen(k.text)[0])}</div>` : ''}${fs.map(f => `<figure><img alt="${esc(f.text)}" src="${esc(f.src)}" decoding="async">${f.text ? `<figcaption>${esc(f.text)}</figcaption>` : ''}</figure>`).join('')}</div>`;
+    }
+    case 'kreise':
+      return `<div class="lay lay-kreise">${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel); return `<div class="kk"><i class="${['c1', 'c2', 'c6', 'c5'][i % 4]}"></i><div><b>${esc(a)}</b>${b ? `<strong>${esc(b)}</strong>` : ''}${esc(c.text)}</div></div>`; }).join('')}</div>`;
+    case 'matrix': {
+      const q = kt.slice(0, 4), tz = zeilen(k.text);
+      const namen = c => String(c.text || '').split(/,\s*/).filter(Boolean).map(n => `<span class="${/kinderstadt/i.test(n) ? 'gold' : ''}">${esc(n)}</span>`).join('');
+      const band = tz.map((z, i) => { const [a, b] = doppel(z); return `<div><b class="${i ? 'gold' : ''}">${i ? '' : '<i></i>'}${esc(a)}</b>${esc(b)}</div>`; }).join('');
+      return `<div class="lay lay-matrix"><div class="feld"><div class="achse-y"><span>Wissen</span><span>Erleben &amp; Gestalten</span></div>
+        <div class="quad">${q.map(c => `<div class="q">${namen(c)}<small>${esc(c.titel)}</small></div>`).join('')}</div>
+        <div class="achse-x"><span>ortsgebunden</span><span>standortunabhängig</span></div></div>
+        <ul class="liste">${pts.map(p => { const [a, b] = doppel(p); return `<li><b>${esc(a)}</b>${b ? `<span class="sub">${esc(b)}</span>` : ''}</li>`; }).join('')}</ul>
+        ${band ? `<div class="band">${band}</div>` : ''}</div>`;
+    }
+    case 'liste':
+      return `<div class="lay lay-liste" style="--n:${kt.length}">${kt.map((c, i) => `<div class="zeile"><i class="${['c1', 'c2', 'c6', 'c3'][i % 4]}">${i + 1}</i><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('')}
+        ${pts.length ? `<div class="unten">${pts.map((p, i) => { const [a, b] = doppel(p); return `<div class="${i % 2 ? 'c2' : 'c1'}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`; }).join('')}</div>` : ''}</div>`;
+    case 'zeitachse':
+      return `<div class="lay lay-zeit">${k.text ? `<p class="vision">${esc(k.text)}</p>` : '<span></span>'}<ol>${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel); return `<li><i class="${['c1', 'c2', 'c5'][i % 3]}"></i><span class="jahr">${esc(a)}</span><b>${esc(b)}</b>${esc(c.text)}</li>`; }).join('')}</ol></div>`;
+    case 'pakete': {
+      const tz = zeilen(k.text);
+      return `<div class="lay lay-pakete" style="--n:${kt.length}">${kt.map(c => `<div class="kopf">${esc(c.titel)}</div>`).join('')}
+        ${kt.map((c, i) => { const [m, betrag] = vorPunkt(c.text), mm = m.match(/^(\S+)\s+(.*)$/) || [0, m, '']; return `<div class="paket ${['c1', 'c2', 'c4'][i % 3]}"><span class="gzahl">${esc(mm[1])}</span><b>${esc(mm[2])}</b>${esc(betrag)}</div>`; }).join('')}
+        ${tz[0] ? `<div class="unter">${esc(tz[0])}</div>` : ''}${pts.length ? `<div class="preis"><b>Im Preis enthalten</b><ul>${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}${tz[1] ? `<div class="notiz">${esc(tz.slice(1).join(' '))}</div>` : ''}</div>`;
+    }
+  }
+  return '';
+}
 /* Titel, Text, Aufzählung, Karten und Bild einer Backup-Folie (wie ein Kapitel, aber ohne Haus) */
 function folieInhalt(k) {
   k = k || {};
+  const lay = layoutHTML(k); if (lay) return `<h1>${esc(k.titel)}</h1>${lay}`;
   const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
   const pts = (k.punkte || []).filter(Boolean), kt = Array.isArray(k.karten) ? k.karten.slice(0, 4) : [];
   return `<h1>${esc(k.titel)}</h1>${paras}
@@ -626,7 +774,8 @@ function renderPanel() {
     const k = D.kapitel[step - 1];
     const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     const pts = (k.punkte || []).filter(Boolean);
-    const kap = leinwandKapital();
+    const kap = leinwandKapital(), lay = layoutHTML(k);
+    if (lay) { P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${lay}${foot}`; return; }
     P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${paras}
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       ${kartenHTML(Array.isArray(k.karten) ? k.karten.slice(0, 4) : [])}${fotosHTML(k)}
@@ -935,6 +1084,7 @@ function editor() {
     <label class="wide">Aufzählung (eine Zeile pro Punkt, optional)<textarea data-f="punkte">${esc((k.punkte || []).join('\n'))}</textarea></label>
     <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
     <label class="wide">Fotos (optional, 1 bis 4, eine Zeile pro Foto: «bilder/datei.jpg: Bildunterschrift»; die Datei muss im Ordner app/bilder liegen)<textarea data-f="fotos">${esc((k.fotos || []).map(f => f.text ? `${f.src}: ${f.text}` : f.src).join('\n'))}</textarea></label>
+    <label class="wide">Layout (wie in der PowerPoint; die Felder oben liefern den Inhalt)<select data-f="layout">${Object.entries(LAYOUTS).map(([v, n]) => `<option value="${v}"${(k.layout || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <label>Haus, das wächst<input data-f="haus" value="${esc(k.haus)}"></label>
     <label>Hausform<select data-f="form">${FORMS.map(f => `<option${f === k.form ? ' selected' : ''}>${f}</option>`).join('')}</select></label>
     <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
@@ -946,6 +1096,7 @@ function editor() {
     <label class="wide">Aufzählung (eine Zeile pro Punkt, optional)<textarea data-f="punkte">${esc((k.punkte || []).join('\n'))}</textarea></label>
     <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
     <label class="wide">Fotos (optional, 1 bis 4, eine Zeile pro Foto: «bilder/datei.jpg: Bildunterschrift»; die Datei muss im Ordner app/bilder liegen)<textarea data-f="fotos">${esc((k.fotos || []).map(f => f.text ? `${f.src}: ${f.text}` : f.src).join('\n'))}</textarea></label>
+    <label class="wide">Layout (wie in der PowerPoint; die Felder oben liefern den Inhalt)<select data-f="layout">${Object.entries(LAYOUTS).map(([v, n]) => `<option value="${v}"${(k.layout || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
   </div>`).join('') || '<p class="hint">Noch keine Backup-Folien.</p>';
   $('#e-website').value = D.website || '';

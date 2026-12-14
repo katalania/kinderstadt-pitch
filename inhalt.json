@@ -31,25 +31,32 @@
   "kapitel": [
     {
       "titel": "Wer hinter der Kinderstadt steht",
-      "text": "Die Kinderstadt ist ein Projekt des Vereins thesocialhub.",
-      "punkte": [],
+      "text": "",
+      "punkte": [
+        "Kyra: Strategie",
+        "Philomena: Fundraising",
+        "Otis: Kommunikation",
+        "Katharina: Tech",
+        "Vivien: Projekte"
+      ],
       "bild": "",
       "haus": "Wohnhaus",
       "form": "wohnhaus",
       "karten": [
         {
-          "titel": "Vorstand",
-          "text": "Strategisch. Führt den Verein thesocialhub."
+          "titel": "Vorstand · strategisch",
+          "text": "Führt den Verein thesocialhub strategisch."
         },
         {
-          "titel": "Geschäftsstelle",
-          "text": "Operativ, im Aufbau. Koordiniert Angebote, Projekte und Standorte."
+          "titel": "Geschäftsstelle · operativ · im Aufbau",
+          "text": "Koordiniert Angebote, Projekte und Standorte."
         },
         {
-          "titel": "Circles",
-          "text": "Arbeitsgruppen: Strategie (Kyra), Fundraising (Philomena), Kommunikation (Otis), Tech (Katharina), Projekte (Vivien)."
+          "titel": "Circles · Arbeitsgruppen",
+          "text": ""
         }
-      ]
+      ],
+      "layout": "ebenen"
     },
     {
       "titel": "Kinder sollen mitreden",
@@ -71,7 +78,8 @@
           "titel": "Der Raum soll geschaffen werden",
           "text": "Kinder wachsen in der Gemeinde auf (UNICEF). Dort gibt es aber kaum Orte, an denen sie wirklich mitentscheiden."
         }
-      ]
+      ],
+      "layout": "spalten"
     },
     {
       "titel": "Hier gestalten Kinder selbst",
@@ -89,23 +97,25 @@
           "titel": "Mitgestalten · Vertiefung",
           "text": "mitentscheiden, Verantwortung übernehmen, Demokratie selbst erleben"
         }
-      ]
+      ],
+      "layout": "stufen"
     },
     {
       "titel": "Eine Stadt entsteht",
-      "text": "Dauer: meist ein halber Tag, mehrtägige Teilnahme möglich. Abschluss: Beim Verlassen der Kinderstadt erfolgt der Check-out.",
+      "text": "Dauer: meist ein halber Tag, mehrtägige Teilnahme möglich\nAbschluss: Beim Verlassen der Kinderstadt erfolgt der Check-out.",
       "punkte": [
-        "1 Ankommen & Einchecken",
-        "2 Kinderstadt-Uni",
-        "3 Gemeinsam planen",
-        "4 Stadt bauen",
-        "5 Demokratie leben",
-        "6 Eine Stadt, die weiterwächst"
+        "Ankommen & Einchecken",
+        "Kinderstadt-Uni",
+        "Gemeinsam planen",
+        "Stadt bauen",
+        "Demokratie leben",
+        "Eine Stadt, die weiterwächst"
       ],
       "bild": "",
       "haus": "Rathaus",
       "form": "turm",
-      "karten": []
+      "karten": [],
+      "layout": "ablauf"
     },
     {
       "titel": "Demokratie wird erlebbar gemacht",
@@ -132,7 +142,8 @@
           "src": "bilder/steinhausen-merchshop.jpg",
           "text": "Merch-Shop"
         }
-      ]
+      ],
+      "layout": "fotos"
     },
     {
       "titel": "Wer heute Demokratie erlebt, kann morgen Gesellschaft mitgestalten",
@@ -158,7 +169,8 @@
           "titel": "Stiftungen · Übertragbare Wirkung",
           "text": "Verbreitung des Formats über weitere Standorte ermöglichen"
         }
-      ]
+      ],
+      "layout": "kreise"
     },
     {
       "titel": "Viele Wege, Demokratie zu erleben",
@@ -171,35 +183,43 @@
       "fotos": [
         {
           "src": "bilder/demokratie-angebote.png",
-          "text": "Angebote zwischen Wissen und Erleben & Gestalten, ortsgebunden oder ortsungebunden"
+          "text": ""
         }
-      ]
+      ],
+      "layout": ""
     },
     {
-      "titel": "Nur die Kinderstadt verbindet",
-      "text": "Demokratie erleben mit eigenen Entscheidungen und digitale Kompetenz mit einem Durchführungskit für jede Zielgruppe: ein realer, gebauter Ort in der Gemeinde, in dem Kinder mehrere Tage selbst entscheiden.",
-      "punkte": [],
+      "titel": "Viele Wege, Demokratie zu erleben",
+      "text": "Kinderstadt: Ein realer, gebauter Ort in der Gemeinde, in dem Kinder mehrere Tage selbst entscheiden.\nNur die Kinderstadt verbindet: Demokratie erleben – eigene Entscheidungen · digitale Kompetenz – Durchführungskit für jede Zielgruppe",
+      "punkte": [
+        "Unk City: Planspiel im Unterricht, 5./6. Klasse",
+        "Jugendparlamente: Jugendliche bringen Anliegen in die Politik",
+        "Demokrative.ch: Initiative für politische Bildung",
+        "PAZ Bauwoche: Kinder bauen eine Woche ein Dorf (Zürich)",
+        "Demokratiebus: Mobiles Angebot der PH St.Gallen für Schulen"
+      ],
       "bild": "",
       "haus": "Parlament",
       "form": "kuppel",
       "karten": [
         {
           "titel": "Ortsgebunden erleben",
-          "text": "PAZ Bauwoche: Kinder bauen eine Woche ein Dorf (Zürich)"
+          "text": ""
         },
         {
           "titel": "Übertragbar erleben",
-          "text": "Unk City: Planspiel im Unterricht, 5./6. Klasse"
+          "text": "PAZ Bauwoche, Kinderstadt, Demokratiebus, Unk City"
         },
         {
           "titel": "Ortsgebunden wissen",
-          "text": "Jugendparlamente: Jugendliche bringen Anliegen in die Politik"
+          "text": "Jugendparlamente"
         },
         {
           "titel": "Übertragbar wissen",
-          "text": "Demokrative.ch (Initiative für politische Bildung) und Demokratiebus (mobiles Angebot der PH St.Gallen)"
+          "text": "Demokrative.ch"
         }
-      ]
+      ],
+      "layout": "matrix"
     },
     {
       "titel": "Demokratie erleben",
@@ -221,7 +241,8 @@
           "titel": "Skalierbar",
           "text": "Mit dem Kinderstadt-Kit kann jede Gemeinde eine eigene Kinderstadt durchführen."
         }
-      ]
+      ],
+      "layout": "spalten"
     },
     {
       "titel": "Mehr Kinderstädte. Mehr Teilhabe.",
@@ -240,7 +261,7 @@
         },
         {
           "titel": "Kostenlos für die Kinder",
-          "text": "Förderer, Gemeinden und Partner zahlen, nicht die Familien."
+          "text": "Förderer, Gemeinden und Partner zahlen – nicht die Familien."
         },
         {
           "titel": "Finanzierung in zwei Phasen",
@@ -250,7 +271,8 @@
           "titel": "Kit und Plattform als Kernstück",
           "text": "Neue Standorte starten ohne eigenen Konzeptaufwand."
         }
-      ]
+      ],
+      "layout": "liste"
     },
     {
       "titel": "Von einer Kinderstadt zum skalierbaren Bildungsformat",
@@ -262,39 +284,46 @@
       "karten": [
         {
           "titel": "2026 · Pilotprojekt Steinhausen",
-          "text": "Auswertung Oktober 2026, Entscheid zur Weiterentwicklung, Sicherung der Finanzierung."
+          "text": "Auswertung Steinhausen Oktober 2026, Entscheid zur Weiterentwicklung, Sicherung der Finanzierung."
         },
         {
           "titel": "2027 · Standardisierung",
-          "text": "Durchführung in Steinhausen bestätigt. Kit, Werkzeugpool, digitale Vorstudie, KPI-Messung, Evaluation. Weitere Gemeinden und Schulen werden angefragt."
+          "text": "Weiter Durchführung Steinhausen bestätigt, Kinderstadt-Kit, Werkzeugpool, digitale Vorstudie, KPI-Messung, Evaluation mit allen Beteiligten. Weitere Gemeinden und Schulen werden angefragt."
         },
         {
           "titel": "2028 · Multiplikation",
-          "text": "Weitere Schweizer Standorte mit Gemeinden, Schulen und Jugendarbeit. Digitalisierung der Arbeitsprozesse."
+          "text": "Erprobung an weiteren Schweizer Standorten mit Gemeinden, Schulen und Jugendarbeit. Digitalisierung der Arbeitsprozesse."
         }
-      ]
+      ],
+      "layout": "zeitachse"
     },
     {
       "titel": "Demokratieförderung durch Finanzierung",
-      "text": "Vollfinanzierung mit Begleitung durch thesocialhub. Im Preis enthalten: Durchführung vor Ort, Kinderstadt-Kit, Begleitung durch thesocialhub, Aufbau der Geschäftsstelle.\nRichtwert: CHF 50’000 pro Kinderstadt · Gesucht: Stiftungen und Förderpartner",
-      "punkte": [],
+      "text": "Vollfinanzierung mit Begleitung durch thesocialhub\nRichtwert: CHF 50’000 pro Kinderstadt · Gesucht: Stiftungen und Förderpartner",
+      "punkte": [
+        "Durchführung vor Ort",
+        "Kinderstadt-Kit",
+        "Begleitung durch thesocialhub",
+        "Aufbau der Geschäftsstelle"
+      ],
       "bild": "",
       "haus": "Bank",
       "form": "giebel",
       "karten": [
         {
-          "titel": "Paket 1 · Start 2027",
-          "text": "1–2 Kinderstädte · CHF 50’000 – 100’000"
+          "titel": "Paket 1 | Start 2027",
+          "text": "1–2 Kinderstädte · CHF 50’000 – 100’000"
         },
         {
-          "titel": "Paket 2 · Ausbau ab 2028",
-          "text": "3–6 Kinderstädte · CHF 150’000 – 300’000"
+          "titel": "Paket 2 | Ausbau ab 2028",
+          "text": "3–6 Kinderstädte · CHF 150’000 – 300’000"
         },
         {
-          "titel": "Paket 3 · Multiplikation ab 2028",
-          "text": "7–10 Kinderstädte · CHF 350’000 – 500’000"
+          "titel": "Paket 3 | Multiplikation ab 2028",
+          "text": "7–10 Kinderstädte · CHF 350’000 – 500’000"
         }
-      ]
+      ],
+      "layout": "pakete"
     }
   ],
   "finale": {
