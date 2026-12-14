@@ -113,7 +113,10 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-ebenen .leute i img{width:100%;height:100%;object-fit:cover;display:block}
 .lay-ebenen .leute b{display:block;color:var(--petrol);font-size:calc(var(--fs)*1.1)}.lay-ebenen .leute span{color:var(--schiefer);font-size:.85em}
 /* Spalten */
-.lay-spalten{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(12px,1.4vw,24px);max-height:min(100%,760px);font-size:calc(var(--fs)*1.08)}
+.lay-spalten{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(12px,1.4vw,24px);font-size:calc(var(--fs)*1.08)}
+/* Spalten-Folien: Titel und Spalten zusammen senkrecht mittig, Spalten nur so hoch wie der Text */
+.panel.kapitel.mittig{justify-content:center;padding-top:clamp(28px,4vw,64px)}
+.panel.mittig .lay{flex:0 0 auto}
 .lay-spalten .sp{border-radius:8px;padding:clamp(18px,2.4vh,36px) clamp(16px,1.6vw,30px)}
 .lay-spalten .sp b{display:block;font-size:var(--fh);line-height:1.2;margin-bottom:clamp(12px,2vh,28px)}
 /* Stufen */
@@ -763,6 +766,7 @@ function renderPanel() {
   const N = D.kapitel.length, P = $('#panel'), logo = LOGO;
   const foot = `<footer><span>${backup ? 'Backup ' + backup : step + 1}</span><span>${esc(D.stadtname)}</span></footer>`;
   P.classList.toggle('kapitel', step >= 1 && step <= N);
+  P.classList.remove('mittig');
   P.classList.toggle('backup', step === N + 1 && backup > 0);
   /* Kartoni pro Person oben links (F16): erst sichtbar, wenn das Startkapital feststeht */
   const kartSichtbar = step > 0 || abst === 2;
@@ -782,6 +786,7 @@ function renderPanel() {
     const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     const pts = (k.punkte || []).filter(Boolean);
     const kap = leinwandKapital(), lay = layoutHTML(k);
+    P.classList.toggle('mittig', !!lay && k.layout === 'spalten');
     if (lay) { P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${lay}${foot}`; return; }
     P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${paras}
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
