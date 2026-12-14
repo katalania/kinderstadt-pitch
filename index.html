@@ -790,7 +790,7 @@ function handyCheckout(box) {
     d.innerHTML = `<h2>Danke für deinen Besuch in der Kinderstadt!</h2><p>Du hast die Kinderstadt verlassen.${pdfKnopf() ? ' Hier kannst du die Folien mitnehmen.' : ''}${webKnopf() ? ' Mehr über uns erfährst du auf unserer Website.' : ''}</p>${pdfKnopf()}${webKnopf()}<button class="link" type="button" data-zurueck>zurück in die Kinderstadt</button>`;
     d.querySelector('[data-zurueck]').onclick = () => { LS.del('ks-checkout'); handyCheckout(box); };
   } else {
-    d.innerHTML = `<p class="hinweis">Fertig? Zum Verlassen den Knopf nach rechts ziehen.</p><div class="regler"><div class="spur"></div><div class="txt">Kinderstadt verlassen</div><button class="knopf" type="button" aria-label="Kinderstadt verlassen (nach rechts ziehen oder Enter)">➜</button></div>`;
+    d.innerHTML = `<p class="hinweis">Check-Out: Die Kinderstadt ist zu Ende.</p><div class="regler"><div class="spur"></div><div class="txt">Kinderstadt verlassen</div><button class="knopf" type="button" aria-label="Kinderstadt verlassen (nach rechts ziehen oder Enter)">➜</button></div>`;
     regler(d.querySelector('.regler'), () => { LS.set('ks-checkout', {runde: hRunde, zeit: Date.now()}); handyCheckout(box); box.querySelector('.abschied')?.scrollIntoView({behavior: 'smooth', block: 'start'}); });
   }
   box.append(d);
