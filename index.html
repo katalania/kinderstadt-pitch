@@ -84,6 +84,10 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .karte{background:var(--teal);color:#fff;border-radius:16px;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word;padding:clamp(12px,1.1vw,26px) clamp(14px,1.2vw,28px)}
 .karte b{display:block;font-size:clamp(23px,1.6vw,30px);line-height:1.15;margin-bottom:4px}
 .karte span{display:block;font-size:clamp(21.5px,1.35vw,26px);line-height:1.3}
+.portraits{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-start}.portraits>b{flex-basis:100%}
+.portrait{display:grid;justify-items:center;gap:4px;text-align:center;font-size:14px;max-width:150px}
+.portrait img,.portrait i{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--tief);color:#fff;display:grid;place-items:center;font-style:normal;font-size:24px}
+.portrait input{font-size:12px;max-width:150px}
 .karten.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* Fotos (F23): 1 bis 4 nebeneinander, eckig, mit Bildunterschrift; ein einzelnes Bild (z. B. Grafik) ganz sichtbar */
 .fotos{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:clamp(10px,1vw,18px);margin-top:clamp(16px,1.4vw,28px);max-width:1200px}
@@ -103,9 +107,11 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-ebenen .balken b{font-size:var(--fh)}
 .lay-ebenen .kasten{background:var(--hell);border-radius:8px;padding:clamp(12px,1.8vh,22px) clamp(16px,1.6vw,28px);display:flex;flex-direction:column;min-height:0}
 .lay-ebenen .kasten>b{font-size:var(--fh);color:var(--petrol)}
-.lay-ebenen .leute{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:center;gap:12px;text-align:center;margin-top:8px}
-.lay-ebenen .leute i{display:grid;place-items:center;width:clamp(56px,5.2vw,96px);aspect-ratio:1;border-radius:50%;background:var(--tief);color:#fff;font-style:normal;font-size:var(--fh);margin:0 auto 8px}
-.lay-ebenen .leute b{display:block;color:var(--petrol)}.lay-ebenen .leute span{color:var(--schiefer);font-size:.85em}
+.lay-ebenen .leute{flex:1;min-height:0;container-type:size;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));align-content:center;align-items:start;gap:8px;text-align:center;margin-top:8px}
+/* Kreise so gross wie der Kasten es erlaubt: Höhe minus Name und Aufgabe, Breite pro Person */
+.lay-ebenen .leute i{display:grid;place-items:center;width:min(calc(100cqh - 3.6em), calc(100cqw / var(--n,5) - 16px), 250px);min-width:48px;aspect-ratio:1;border-radius:50%;background:var(--tief);color:#fff;font-style:normal;font-size:calc(var(--fh)*1.4);margin:0 auto 10px;overflow:hidden}
+.lay-ebenen .leute i img{width:100%;height:100%;object-fit:cover;display:block}
+.lay-ebenen .leute b{display:block;color:var(--petrol);font-size:calc(var(--fs)*1.1)}.lay-ebenen .leute span{color:var(--schiefer);font-size:.85em}
 /* Spalten */
 .lay-spalten{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(12px,1.4vw,24px);max-height:min(100%,760px);font-size:calc(var(--fs)*1.08)}
 .lay-spalten .sp{border-radius:8px;padding:clamp(18px,2.4vh,36px) clamp(16px,1.6vw,30px)}
@@ -702,7 +708,8 @@ function layoutHTML(k) {
       const reihen = kt.slice(0, -1), box = kt[kt.length - 1] || {titel: ''};
       const kopf = c => { const [a, b] = vorPunkt(c.titel); return `<div><b>${esc(a)}</b>${b ? `<span class="sub">${esc(b)}</span>` : ''}</div>`; };
       return `<div class="lay lay-ebenen">${reihen.map((c, i) => `<div class="balken ${i % 2 ? 'c2' : 'c1'}">${kopf(c)}<div>${esc(c.text)}</div></div>`).join('')}
-        <div class="kasten">${kopf(box).replace('<div>', '').replace(/<\/div>$/, '')}<div class="leute">${pts.map(p => { const [n, r] = doppel(p); return `<div><i>${esc(n.trim().charAt(0))}</i><b>${esc(n)}</b><span>${esc(r)}</span></div>`; }).join('')}</div></div></div>`;
+        <div class="kasten">${kopf(box).replace('<div>', '').replace(/<\/div>$/, '')}<div class="leute" style="--n:${Math.max(pts.length, 1)}">${pts.map(p => { const [n, r] = doppel(p), bild = (k.portraits || {})[n.trim()];
+          return `<div><i>${okBild(bild) ? `<img alt="${esc(n)}" src="${esc(bild)}">` : esc(n.trim().charAt(0))}</i><b>${esc(n)}</b><span>${esc(r)}</span></div>`; }).join('')}</div></div></div>`;
     }
     case 'spalten':
       return `<div class="lay lay-spalten">${kt.map((c, i) => `<div class="sp ${FARBEN[i % 3]}"><b>${esc(c.titel)}</b>${esc(c.text)}</div>`).join('')}</div>`;
@@ -1076,6 +1083,19 @@ const sync = (() => {
 })();
 
 /* ---------- Editor ---------- */
+/* Fotos der Personen im Layout «Ebenen»: pro Name ein Upload, quadratisch zugeschnitten */
+const personen = k => (k.punkte || []).filter(Boolean).map(p => doppel(p)[0].trim()).filter(Boolean);
+function portraitEditor(k) {
+  const ps = personen(k); if (!ps.length) return '';
+  return `<div class="wide portraits"><b>Fotos der Personen (optional, quadratisch zugeschnitten)</b>${ps.map(n => { const b = (k.portraits || {})[n];
+    return `<label class="portrait">${okBild(b) ? `<img alt="" src="${esc(b)}">` : `<i>${esc(n.charAt(0))}</i>`}<span>${esc(n)}</span><input type="file" accept="image/*" data-f="portrait" data-name="${esc(n)}">${okBild(b) ? `<button class="link" type="button" data-weg-portrait="${esc(n)}">Foto entfernen</button>` : ''}</label>`; }).join('')}</div>`;
+}
+function shrinkQuadrat(file, px = 360) {
+  return new Promise(res => { const img = new Image(); img.onload = () => {
+    const m = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = Math.min(px, m);
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, c.width, c.height);
+    res(c.toDataURL('image/jpeg', .82)); }; img.onerror = () => res(''); img.src = URL.createObjectURL(file); });
+}
 function editor() {
   $('#kaps').innerHTML = D.kapitel.map((k, i) => `<div class="kap" data-i="${i}">
     <h3>Kapitel ${i + 1}</h3>
@@ -1085,6 +1105,7 @@ function editor() {
     <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
     <label class="wide">Fotos (optional, 1 bis 4, eine Zeile pro Foto: «bilder/datei.jpg: Bildunterschrift»; die Datei muss im Ordner app/bilder liegen)<textarea data-f="fotos">${esc((k.fotos || []).map(f => f.text ? `${f.src}: ${f.text}` : f.src).join('\n'))}</textarea></label>
     <label class="wide">Layout (wie in der PowerPoint; die Felder oben liefern den Inhalt)<select data-f="layout">${Object.entries(LAYOUTS).map(([v, n]) => `<option value="${v}"${(k.layout || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    ${k.layout === 'ebenen' ? portraitEditor(k) : ''}
     <label>Haus, das wächst<input data-f="haus" value="${esc(k.haus)}"></label>
     <label>Hausform<select data-f="form">${FORMS.map(f => `<option${f === k.form ? ' selected' : ''}>${f}</option>`).join('')}</select></label>
     <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
@@ -1153,9 +1174,12 @@ function alertBox(t) { const o = $('#e-out'); o.value = t; o.hidden = false; }
 ['#kaps', '#backs'].forEach(sel => {
   $(sel).addEventListener('change', async e => {
     const f = e.target; if (f.type !== 'file' || !f.files[0]) return;
-    readEditor(); const k = folieAus(f); if (k) k.bild = await shrink(f.files[0]);
+    readEditor(); const k = folieAus(f); if (!k) return;
+    if (f.dataset.f === 'portrait') { (k.portraits = k.portraits || {})[f.dataset.name] = await shrinkQuadrat(f.files[0]); editor(); return; }
+    k.bild = await shrink(f.files[0]);
   });
   $(sel).addEventListener('click', e => {
+    if (e.target.matches('[data-weg-portrait]')) { readEditor(); const k = folieAus(e.target); if (k && k.portraits) delete k.portraits[e.target.dataset.wegPortrait]; editor(); return; }
     if (e.target.matches('[data-weg]')) { readEditor(); const k = folieAus(e.target); if (k) k.bild = ''; editor(); }
     if (e.target.matches('[data-weg-b]')) { readEditor(); D.backup.splice(+e.target.closest('.kap').dataset.b, 1); editor(); }
   });
