@@ -81,9 +81,17 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .panel p{font-size:clamp(22px,1.7vw,32px);max-width:32em;margin:22px 0 0;color:var(--text)}
 .panel ul{margin:18px 0 0;padding-left:1.2em;font-size:clamp(22px,1.7vw,32px)}
 .karten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1vw,20px);margin-top:clamp(18px,1.6vw,30px);max-width:1100px}
-.karte{background:var(--teal);color:#fff;border-radius:16px;padding:clamp(12px,1.1vw,26px) clamp(14px,1.2vw,28px)}
+.karte{background:var(--teal);color:#fff;border-radius:16px;hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word;padding:clamp(12px,1.1vw,26px) clamp(14px,1.2vw,28px)}
 .karte b{display:block;font-size:clamp(23px,1.6vw,30px);line-height:1.15;margin-bottom:4px}
 .karte span{display:block;font-size:clamp(21.5px,1.35vw,26px);line-height:1.3}
+.karten.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* Fotos (F23): 1 bis 4 nebeneinander, eckig, mit Bildunterschrift; ein einzelnes Bild (z. B. Grafik) ganz sichtbar */
+.fotos{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:clamp(10px,1vw,18px);margin-top:clamp(16px,1.4vw,28px);max-width:1200px}
+.fotos figure{margin:0;min-width:0}
+.fotos img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:var(--hell)}
+.fotos figcaption{font-size:clamp(21.5px,1.2vw,24px);color:var(--schiefer);margin-top:6px;line-height:1.25}
+.fotos.einzeln{display:block}
+.fotos.einzeln img{width:auto;max-width:100%;max-height:min(64vh,calc(100vh - 300px));aspect-ratio:auto;object-fit:contain;background:none;border-radius:0}
 .panel .bild{width:clamp(120px,13vw,200px);aspect-ratio:1;border-radius:50%;object-fit:cover;margin-top:24px;box-shadow:0 0 0 6px var(--hell)}
 .panel footer{position:absolute;left:clamp(24px,3.4vw,56px);bottom:22px;font-size:13px;color:var(--schiefer);display:flex;gap:28px}
 .qr{margin-top:24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
@@ -580,6 +588,12 @@ function abstPanel(logo, foot) {
 /* ---------- Folien-Panel ---------- */
 /* Logo von thesocialhub (F13): gleich auf allen Folien und im Handy-Kopf */
 const LOGO = '<div class="logo hub" aria-label="the social hub">the<br>social<br>hub</div>';
+const okFotos = k => Array.isArray(k && k.fotos) ? k.fotos.filter(f => f && okBild(f.src)).slice(0, 4) : [];
+function fotosHTML(k) {
+  const fs = okFotos(k); if (!fs.length) return '';
+  return `<div class="fotos${fs.length === 1 ? ' einzeln' : ''}" style="--n:${fs.length}">` + fs.map(f => `<figure><img alt="${esc(f.text)}" src="${esc(f.src)}" decoding="async">${f.text ? `<figcaption>${esc(f.text)}</figcaption>` : ''}</figure>`).join('') + '</div>';
+}
+const kartenHTML = kt => kt.length ? `<div class="karten${kt.length === 3 ? ' n3' : ''}">` + kt.map(c => `<div class="karte"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('') + '</div>' : '';
 /* Titel, Text, Aufzählung, Karten und Bild einer Backup-Folie (wie ein Kapitel, aber ohne Haus) */
 function folieInhalt(k) {
   k = k || {};
@@ -587,7 +601,7 @@ function folieInhalt(k) {
   const pts = (k.punkte || []).filter(Boolean), kt = Array.isArray(k.karten) ? k.karten.slice(0, 4) : [];
   return `<h1>${esc(k.titel)}</h1>${paras}
     ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
-    ${kt.length ? '<div class="karten">' + kt.map(c => `<div class="karte"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('') + '</div>' : ''}
+    ${kartenHTML(kt)}${fotosHTML(k)}
     ${okBild(k.bild) ? `<img class="bild" alt="" src="${esc(k.bild)}">` : ''}`;
 }
 function renderPanel() {
@@ -615,7 +629,7 @@ function renderPanel() {
     const kap = leinwandKapital();
     P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${paras}
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
-      ${mitKarten(step - 1) ? '<div class="karten">' + k.karten.slice(0, 4).map(c => `<div class="karte"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('') + '</div>' : ''}
+      ${kartenHTML(Array.isArray(k.karten) ? k.karten.slice(0, 4) : [])}${fotosHTML(k)}
       ${okBild(k.bild) ? `<img class="bild" alt="" src="${esc(k.bild)}">` : ''}${foot}`;
   } else if (backup > 0) {
     P.innerHTML = `${logo}${folieInhalt(D.backup[backup - 1])}${foot}`;
@@ -631,7 +645,7 @@ let featIdx = -1, flights = [];
 const inFlight = new Set();
 const bigSVG = k => `<svg viewBox="${FEAT_VB}"><g class="house built">${houseSVG(k)}</g></svg>`;
 /* Kapitel mit Karten bekommen ein kleineres grosses Haus, damit die Karten Platz haben. */
-const mitKarten = i => !!(D.kapitel[i] && Array.isArray(D.kapitel[i].karten) && D.kapitel[i].karten.length);
+const mitKarten = i => !!(D.kapitel[i] && ((Array.isArray(D.kapitel[i].karten) && D.kapitel[i].karten.length) || okFotos(D.kapitel[i]).length));
 function featRect(i = step - 1) {
   const L = $('#leinwand').getBoundingClientRect(), P = $('#panel').getBoundingClientRect();
   if (view !== 'leinwand' || P.top - L.top > 10 || P.width < 500) return null;
@@ -920,6 +934,7 @@ function editor() {
     <label class="wide">Text (neue Zeile = neuer Absatz)<textarea data-f="text">${esc(k.text)}</textarea></label>
     <label class="wide">Aufzählung (eine Zeile pro Punkt, optional)<textarea data-f="punkte">${esc((k.punkte || []).join('\n'))}</textarea></label>
     <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
+    <label class="wide">Fotos (optional, 1 bis 4, eine Zeile pro Foto: «bilder/datei.jpg: Bildunterschrift»; die Datei muss im Ordner app/bilder liegen)<textarea data-f="fotos">${esc((k.fotos || []).map(f => f.text ? `${f.src}: ${f.text}` : f.src).join('\n'))}</textarea></label>
     <label>Haus, das wächst<input data-f="haus" value="${esc(k.haus)}"></label>
     <label>Hausform<select data-f="form">${FORMS.map(f => `<option${f === k.form ? ' selected' : ''}>${f}</option>`).join('')}</select></label>
     <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
@@ -930,6 +945,7 @@ function editor() {
     <label class="wide">Text (neue Zeile = neuer Absatz)<textarea data-f="text">${esc(k.text)}</textarea></label>
     <label class="wide">Aufzählung (eine Zeile pro Punkt, optional)<textarea data-f="punkte">${esc((k.punkte || []).join('\n'))}</textarea></label>
     <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
+    <label class="wide">Fotos (optional, 1 bis 4, eine Zeile pro Foto: «bilder/datei.jpg: Bildunterschrift»; die Datei muss im Ordner app/bilder liegen)<textarea data-f="fotos">${esc((k.fotos || []).map(f => f.text ? `${f.src}: ${f.text}` : f.src).join('\n'))}</textarea></label>
     <label class="wide">Bild (optional, wird rund dargestellt)<input type="file" accept="image/*" data-f="bild">${okBild(k.bild) ? '<button class="link" type="button" data-weg>Bild entfernen</button>' : ''}</label>
   </div>`).join('') || '<p class="hint">Noch keine Backup-Folien.</p>';
   $('#e-website').value = D.website || '';
@@ -944,6 +960,7 @@ function readEditor() {
     const k = folieAus(el); if (!k) return;
     el.querySelectorAll('[data-f]').forEach(f => {
       if (f.type === 'file') return;
+      if (f.dataset.f === 'fotos') { k.fotos = f.value.split('\n').map(z => z.trim()).filter(Boolean).slice(0, 4).map(z => { const i = z.indexOf(':'); return i > 0 ? {src: z.slice(0, i).trim(), text: z.slice(i + 1).trim()} : {src: z, text: ''}; }); return; }
       if (f.dataset.f === 'karten') { k.karten = f.value.split('\n').map(z => z.trim()).filter(Boolean).slice(0, 4).map(z => { const i = z.indexOf(':'); return i > 0 ? {titel: z.slice(0, i).trim(), text: z.slice(i + 1).trim()} : {titel: z, text: ''}; }); return; }
       k[f.dataset.f] = f.dataset.f === 'punkte' ? f.value.split('\n').map(s => s.trim()).filter(Boolean) : f.value;
     });
