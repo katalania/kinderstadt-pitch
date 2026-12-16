@@ -283,7 +283,7 @@
     },
     {
       "titel": "Demokratieförderung durch Finanzierung",
-      "text": "Vollfinanzierung mit Begleitung durch thesocialhub\nRichtwert: CHF 50’000 pro Kinderstadt · Gesucht: Stiftungen und Förderpartner",
+      "text": "Vollfinanzierung mit Begleitung durch thesocialhub",
       "punkte": [
         "Durchführung vor Ort",
         "Kinderstadt-Kit",
@@ -295,15 +295,15 @@
       "form": "giebel",
       "karten": [
         {
-          "titel": "Paket 1 | Start 2027",
+          "titel": "Paket 1",
           "text": "1–2 Kinderstädte · CHF 50’000 – 100’000"
         },
         {
-          "titel": "Paket 2 | Ausbau ab 2028",
+          "titel": "Paket 2",
           "text": "3–6 Kinderstädte · CHF 150’000 – 300’000"
         },
         {
-          "titel": "Paket 3 | Multiplikation ab 2028",
+          "titel": "Paket 3",
           "text": "7–10 Kinderstädte · CHF 350’000 – 500’000"
         }
       ],

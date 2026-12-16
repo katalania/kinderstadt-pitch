@@ -269,9 +269,13 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-team .kontakt div{justify-self:center;width:min(100%,38vh);white-space:nowrap}.lay-team .kontakt b{display:block;text-transform:uppercase}.lay-team .kontakt span{display:block}
 .lay-pakete{grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));column-gap:clamp(12px,1.2vw,22px);row-gap:clamp(6px,1.2vh,14px)}
 /* Ganze Breite; unten rechts bleibt der Text frei, weil dort das Haus davor steht */
-.panel.kapitel.breit .lay-pakete{--hub:0px;flex:1 1 auto;--fs:clamp(18px,1.45vw,29px)}
-.panel.kapitel.breit .lay-pakete .kopf{font-size:calc(var(--fs)*.93)}
-.panel.kapitel.breit .lay-pakete .preis,.panel.kapitel.breit .lay-pakete .notiz{padding-right:var(--feat-w,0px)}
+.panel.kapitel.breit .lay-pakete{--hub:7vh;--fs:clamp(18px,1.45vw,29px);margin-right:calc(clamp(0px,1vw,16px) - var(--feat-w,0px) - 64px);grid-template-rows:none;row-gap:clamp(8px,1.7vh,20px)}
+.panel.kapitel.breit .lay-pakete .kopf{font-size:calc(var(--fs)*1.15)}
+.panel.kapitel.breit .lay-pakete .paket{padding-block:clamp(18px,3.4vh,42px)}
+.panel.kapitel.breit .lay-pakete .preis{margin-top:clamp(4px,1.6vh,20px)}
+.panel.kapitel.breit .lay-pakete .preis ul{flex-wrap:nowrap;justify-content:space-between;gap:12px;white-space:nowrap;font-size:.885em}
+.panel.kapitel.breit .lay-pakete .notiz{padding-right:var(--feat-w,0px)}
+.lay-pakete .kopf.t2{color:var(--teal)}.lay-pakete .kopf.t3{color:var(--tief)}
 .lay-pakete .kopf{font-weight:700;font-size:var(--fs);color:var(--petrol);padding-left:12px}
 .lay-pakete .paket{border-radius:6px;padding:clamp(14px,2vh,30px) clamp(16px,1.6vw,28px);display:flex;flex-direction:column;justify-content:center;max-height:340px}
 .lay-pakete .paket .gzahl{font-size:calc(var(--fh)*1.8);font-weight:700;line-height:1}
@@ -895,7 +899,7 @@ function layoutHTML(k, seite = null) {
       return `<div class="lay lay-zeit">${k.text ? `<p class="vision">${esc(k.text)}</p>` : '<span></span>'}<ol style="--n:${kt.length}">${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel), zp = teileStrich(c.text); return `<li><i class="${['c1', 'c2', 'c5'][i % 3]}"></i><span class="jahr">${esc(a)}</span><b>${esc(b)}</b>${zp.length > 1 ? `<ul>${zp.map(z => `<li><span>${esc(z)}</span></li>`).join('')}</ul>` : `<span>${esc(c.text)}</span>`}</li>`; }).join('')}</ol></div>`;
     case 'pakete': {
       const tz = zeilen(k.text);
-      return `<div class="lay lay-pakete" style="--n:${kt.length}">${kt.map(c => `<div class="kopf">${esc(c.titel)}</div>`).join('')}
+      return `<div class="lay lay-pakete" style="--n:${kt.length}">${kt.map((c, i) => `<div class="kopf t${i % 3 + 1}">${esc(c.titel)}</div>`).join('')}
         ${kt.map((c, i) => { const [m, betrag] = vorPunkt(c.text), mm = m.match(/^(\S+)\s+(.*)$/) || [0, m, '']; return `<div class="paket ${['c1', 'c2', 'c4'][i % 3]}"><span class="gzahl">${esc(mm[1])}</span><b>${esc(mm[2])}</b>${esc(betrag)}</div>`; }).join('')}
         ${tz[0] ? `<div class="unter">${esc(tz[0])}</div>` : ''}${pts.length ? `<div class="preis"><b>Im Preis enthalten</b><ul>${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}${tz[1] ? `<div class="notiz">${esc(tz.slice(1).join(' '))}</div>` : ''}</div>`;
     }
@@ -1000,7 +1004,7 @@ function renderPanel() {
     const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     const pts = (k.punkte || []).filter(Boolean);
     const kap = leinwandKapital(), lay = layoutHTML(k, teile(k) > 1 ? teil : null);
-    if (lay) { P.innerHTML = `${logo}${titelHTML(k.titel, k.layout === 'fotos')}${lay}${foot}`; passeTitel(); passeBreite(); return; }
+    if (lay) { P.innerHTML = `${logo}${titelHTML(k.titel, ['fotos', 'pakete'].includes(k.layout))}${lay}${foot}`; passeTitel(); passeBreite(); return; }
     P.innerHTML = `${logo}${titelHTML(k.titel)}${paras}
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       ${kartenHTML(Array.isArray(k.karten) ? k.karten.slice(0, 4) : [])}${fotosHTML(k)}
