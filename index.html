@@ -145,6 +145,8 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-ablauf .notiz p,.lay-matrix .band p{margin:0;font-size:inherit;max-width:none}
 /* Fotos */
 .lay-fotos{grid-template-columns:repeat(var(--n,4),minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(6px,.6vw,10px);position:relative}
+/* Fotos füllen die ganze Breite und Höhe; das Haus steht davor */
+.panel.kapitel.breit .lay-fotos{--hub:0px;flex:1 1 auto}
 .lay-fotos.gross{grid-template-columns:2fr repeat(calc(var(--n,4) - 1),minmax(0,1fr))}
 .lay-fotos figure{margin:0;position:relative;min-height:0;overflow:hidden;border-radius:6px}
 .lay-fotos img{width:100%;height:100%;object-fit:cover;display:block}
@@ -365,7 +367,7 @@ const gendern = t => String(t ?? '').replace(/([A-Za-zÄÖÜäöüß])\*(?=in)/g
 const gendernAlle = o => typeof o === 'string' ? gendern(o) : Array.isArray(o) ? o.map(gendernAlle) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, gendernAlle(v)])) : o;
 const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}, del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-let FILE = null, D = null, step = 0, backup = 0;
+let FILE = null, D = null, step = 0, backup = 0, teil = 0;
 const people = new Map();
 const FORMS = ['giebel','flach','turm','kuppel','saege','wohnhaus'];
 const FIGFARBEN = ['#C7AA81','#FFFFFF','#A6B9BF','#E3D2B8','#8FC1CC','#AF864C'];
@@ -639,12 +641,13 @@ function setAbst(a) {
    Lädt der Browser während des Pitches neu, geht es genau dort weiter. «Neu starten» löscht den Stand. */
 function speichereStand() {
   if (view !== 'leinwand' || !D) return;
-  LS.set('ks-stand', {step, abst, kapital, stimmen: [...stimmen], people: [...people.values()], sim: [...simNr], spaet: [...spaet], backup});
+  LS.set('ks-stand', {step, abst, kapital, stimmen: [...stimmen], people: [...people.values()], sim: [...simNr], spaet: [...spaet], backup, teil});
 }
 function ladeStand() {
   const st = LS.get('ks-stand'); if (!st || typeof st !== 'object') return;
   const N = D.kapitel.length;
   step = Math.max(0, Math.min(N + 1, +st.step || 0)); abst = Math.max(0, Math.min(2, +st.abst || 0));
+  teil = Math.max(0, Math.min(letzterTeil(step), +st.teil || 0));
   kapital = optionen().includes(+st.kapital) ? +st.kapital : null;
   (st.sim || []).forEach(nr => simNr.add(String(nr)));
   (st.spaet || []).forEach(k => spaet.add(String(k)));
@@ -658,14 +661,25 @@ function zeigeBackup(b) {
   backup = Math.max(0, Math.min(anzBackup(), b));
   zeichnePunkte(); renderPanel(); speichereStand();
 }
+/* Foto-Kapitel mit mehr als zwei Fotos haben zwei Seiten: erst das erste Foto gross, dann die übrigen.
+   Für Stadt, Haus, Kartoni, Handys und ntfy bleibt es ein einziges Kapitel. */
+const teile = k => k && k.layout === 'fotos' && okFotos(k).length > 2 ? 2 : 1;
+const letzterTeil = s => teile(D.kapitel[s - 1]) - 1;
+const zusatzSeiten = bis => D.kapitel.slice(0, Math.max(0, bis)).reduce((n, k) => n + teile(k) - 1, 0);
+function zeigeTeil(t) {
+  teil = Math.max(0, Math.min(letzterTeil(step), t));
+  zeichnePunkte(); renderPanel(); speichereStand();
+}
 function weiter() {
   const N = D.kapitel.length;
   if (step === 0 && abst < 2) setAbst(abst + 1);
   else if (step === N + 1) { if (backup < anzBackup()) zeigeBackup(backup + 1); }
+  else if (teil < letzterTeil(step)) zeigeTeil(teil + 1);
   else go(step + 1);
 }
 function zurueck() {
   if (step === D.kapitel.length + 1 && backup > 0) zeigeBackup(backup - 1);
+  else if (teil > 0) zeigeTeil(teil - 1);
   else if (step === 1) { go(0); setAbst(2); }
   else if (step === 0 && abst > 0) setAbst(abst - 1);
   else go(step - 1);
@@ -676,9 +690,9 @@ function rest(kap, k, N) { kap = +kap || 0; k = Math.max(0, Math.min(k, N)); ret
 function kosten(kap, k, N) { return rest(kap, k - 1, N) - rest(kap, k, N); }
 const leinwandKapital = () => kapital || +D.startguthaben || 50;
 function zeichnePunkte() {
-  const N = D.kapitel.length, aktiv = step === 0 ? (abst > 0 ? 1 : 0) : step + 1;
+  const N = D.kapitel.length, aktiv = step === 0 ? (abst > 0 ? 1 : 0) : step + 1 + zusatzSeiten(step - 1) + teil;
   const B = anzBackup(), pitch = backup > 0 ? -1 : aktiv;
-  $('#dots').innerHTML = Array.from({length: N + 3}, (_, i) => `<i class="${i === pitch ? 'on' : ''}"></i>`).join('')
+  $('#dots').innerHTML = Array.from({length: N + 3 + zusatzSeiten(N)}, (_, i) => `<i class="${i === pitch ? 'on' : ''}"></i>`).join('')
     + Array.from({length: B}, (_, b) => `<i class="bk${b === 0 ? ' erst' : ''}${b + 1 === backup ? ' on' : ''}" title="Backup-Folie ${b + 1}"></i>`).join('');
 }
 function abstPanel(logo, foot) {
@@ -711,7 +725,7 @@ const zeilen = t => String(t || '').split(/\n+/).map(z => z.trim()).filter(Boole
 const doppel = t => { const i = String(t || '').indexOf(': '); return i < 0 ? [String(t || ''), ''] : [t.slice(0, i), t.slice(i + 2)]; };
 const FARBEN = ['c1', 'c2', 'c3'], KETTE = ['c1', 'c4', 'c2', 'c6', 'c5', 'c3'];
 const PFEIL = '<svg viewBox="0 0 100 44" aria-hidden="true"><path d="M0 14h70V0l30 22-30 22V30H0z" fill="#C7AA81"/></svg>';
-function layoutHTML(k) {
+function layoutHTML(k, seite = null) {
   const kt = Array.isArray(k.karten) ? k.karten : [], pts = (k.punkte || []).filter(Boolean);
   switch (k.layout) {
     case 'ebenen': {
@@ -729,8 +743,9 @@ function layoutHTML(k) {
     case 'ablauf':
       return `<div class="lay lay-ablauf"><ol>${pts.map((p, i) => `<li><i class="${KETTE[i % 6]}">${i + 1}</i>${esc(p.replace(/^\d+[.)]?\s+/, ''))}</li>`).join('')}</ol>${k.text ? `<div class="notiz">${zeilen(k.text).map(z => `<p>${esc(z)}</p>`).join('')}</div>` : ''}</div>`;
     case 'fotos': {
-      const fs = okFotos(k);
-      return `<div class="lay lay-fotos${fs.length > 2 ? ' gross' : ''}" style="--n:${fs.length}">${k.text ? `<div class="schild">${esc(zeilen(k.text)[0])}</div>` : ''}${fs.map(f => `<figure><img alt="${esc(f.text)}" src="${esc(f.src)}" decoding="async">${f.text ? `<figcaption>${esc(f.text)}</figcaption>` : ''}</figure>`).join('')}</div>`;
+      const alle = okFotos(k), fs = seite === null ? alle : seite ? alle.slice(1) : alle.slice(0, 1);
+      if (seite === 0) alle.slice(1).forEach(f => { new Image().src = f.src; });
+      return `<div class="lay lay-fotos${seite === null && fs.length > 2 ? ' gross' : ''}" style="--n:${fs.length}">${k.text ? `<div class="schild">${esc(zeilen(k.text)[0])}</div>` : ''}${fs.map(f => `<figure><img alt="${esc(f.text)}" src="${esc(f.src)}" decoding="async">${f.text ? `<figcaption>${esc(f.text)}</figcaption>` : ''}</figure>`).join('')}</div>`;
     }
     case 'kreise':
       return `<div class="lay lay-kreise">${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel); return `<div class="kk"><i class="${['c1', 'c2', 'c6', 'c5'][i % 4]}"></i><div><b>${esc(a)}</b>${b ? `<strong>${esc(b)}</strong>` : ''}${esc(c.text)}</div></div>`; }).join('')}</div>`;
@@ -770,7 +785,7 @@ function folieInhalt(k) {
     ${okBild(k.bild) ? `<img class="bild" alt="" src="${esc(k.bild)}">` : ''}`;
 }
 /* Spalten über die ganze Breite; schmal wie die anderen Folien nur, wenn das grosse Haus sonst Text verdecken würde */
-const BREIT = '.lay-spalten, .lay-stufen, .lay-ablauf';
+const BREIT = '.lay-spalten, .lay-stufen, .lay-ablauf, .lay-fotos';
 function passeBreite() {
   const P = $('#panel'), lay = P.querySelector(BREIT); if (!lay) { P.classList.remove('breit'); return; }
   P.classList.add('breit');
@@ -780,7 +795,7 @@ function passeBreite() {
     if (fuss && lay.getBoundingClientRect().bottom > fuss.getBoundingClientRect().top - 12 || P.scrollHeight > P.clientHeight + 1) return false;
     if (!F) return true;
     const haus = {l: L.left + F.x - 8, r: L.left + F.x + F.w + 8, t: L.top + F.y - 8, b: L.top + F.y + F.h + 60};
-    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab, .lay-ablauf li, .notiz p')) { const rg = document.createRange(); rg.selectNodeContents(el);
+    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab, .lay-ablauf li, .notiz p, figcaption, .schild')) { const rg = document.createRange(); rg.selectNodeContents(el);
       for (const z of rg.getClientRects()) if (z.left < haus.r && z.right > haus.l && z.top < haus.b && z.bottom > haus.t) return false; }
     return true;
   };
@@ -791,7 +806,7 @@ function passeBreite() {
 addEventListener('resize', () => { if ($('#panel').querySelector(BREIT)) passeBreite(); });
 function renderPanel() {
   const N = D.kapitel.length, P = $('#panel'), logo = LOGO;
-  const foot = `<footer><span>${backup ? 'Backup ' + backup : step + 1}</span><span>${esc(D.stadtname)}</span></footer>`;
+  const foot = `<footer><span>${backup ? 'Backup ' + backup : step + 1 + zusatzSeiten(step - 1) + teil}</span><span>${esc(D.stadtname)}</span></footer>`;
   P.classList.toggle('kapitel', step >= 1 && step <= N);
   P.classList.remove('breit');
   P.classList.toggle('backup', step === N + 1 && backup > 0);
@@ -812,7 +827,7 @@ function renderPanel() {
     const k = D.kapitel[step - 1];
     const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     const pts = (k.punkte || []).filter(Boolean);
-    const kap = leinwandKapital(), lay = layoutHTML(k);
+    const kap = leinwandKapital(), lay = layoutHTML(k, teile(k) > 1 ? teil : null);
     if (lay) { P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${lay}${foot}`; passeBreite(); return; }
     P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${paras}
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
@@ -881,6 +896,7 @@ function fly(i, from, to, fertig) {
 function go(s) {
   const N = D.kapitel.length, prev = step;
   step = Math.max(0, Math.min(N + 1, s));
+  teil = step === prev ? Math.min(teil, letzterTeil(step)) : step === prev - 1 ? letzterTeil(step) : 0;
   backup = step === N + 1 ? Math.min(backup, anzBackup()) : 0;
   flights.forEach(a => { a.cancel(); a.effect?.target?.remove(); }); flights = []; inFlight.clear(); stoppeUmzug();
   if (prev === N + 1 && step !== N + 1) {
