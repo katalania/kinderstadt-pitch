@@ -347,19 +347,6 @@
       "notiz": "backup-5"
     },
     {
-      "titel": "Sach- und Materialsponsoring",
-      "text": "Paket Grossstadt\nSach- und Materialsponsoring",
-      "punkte": [
-        "Nennung als Unterstützer:in bei Pressearbeit, Webseite und Social Media",
-        "Möglichkeit als Testimonial für die kommende Kinderstadt (Statement für eigene Werbenutzung)",
-        "Limitiertes Bildmaterial für eigene Promotion, nur mit schriftlicher Einwilligung der Eltern bzw. ohne erkennbare Kinder"
-      ],
-      "bild": "",
-      "karten": [],
-      "layout": "paketbox",
-      "notiz": "backup-1"
-    },
-    {
       "titel": "Das Kinderstadt-Kit: Alles für die eigenständige Durchführung",
       "text": "Standardisiertes Grundlagenpaket",
       "punkte": [
@@ -414,6 +401,19 @@
       ],
       "layout": "punktspalten",
       "notiz": "backup-4"
+    },
+    {
+      "titel": "Sach- und Materialsponsoring",
+      "text": "Paket Grossstadt\nSach- und Materialsponsoring",
+      "punkte": [
+        "Nennung als Unterstützer:in bei Pressearbeit, Webseite und Social Media",
+        "Möglichkeit als Testimonial für die kommende Kinderstadt (Statement für eigene Werbenutzung)",
+        "Limitiertes Bildmaterial für eigene Promotion, nur mit schriftlicher Einwilligung der Eltern bzw. ohne erkennbare Kinder"
+      ],
+      "bild": "",
+      "karten": [],
+      "layout": "paketbox",
+      "notiz": "backup-1"
     },
     {
       "titel": "Team & Kontakt",
