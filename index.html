@@ -323,6 +323,22 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .btn2{background:var(--hell);color:var(--petrol)}
 @media(max-width:600px){.kap{grid-template-columns:1fr}}
 
+/* ---------- Notizen für die Vortragenden (F24) ---------- */
+#notizen.on{display:flex;flex-direction:column;height:100vh;height:100dvh;background:var(--petrol);color:#fff}
+.n-kopf{padding:20px clamp(20px,4vw,56px) 14px;border-bottom:1px solid var(--teal)}
+.n-kopf .n-zeile{display:flex;justify-content:space-between;gap:20px;color:var(--nebel);font-size:16px}
+.n-kopf h1{font-size:clamp(22px,2.4vw,34px);margin-top:4px}
+.n-warn{color:var(--sand);margin:8px 0 0;font-size:16px}
+.n-text{flex:1;min-height:0;overflow:auto;padding:24px clamp(20px,4vw,56px);font-size:var(--n-fs,28px);line-height:1.5}
+.n-text p{margin:0 0 .6em;max-width:78ch;overflow-wrap:anywhere}
+.n-text .leer{color:var(--nebel)}
+.n-text textarea{width:100%;height:100%;min-height:120px;resize:none;border:0;border-radius:12px;padding:18px 20px;font-size:inherit;line-height:inherit;color:var(--text);background:#fff}
+.n-fuss{padding:14px clamp(20px,4vw,56px) 18px;border-top:1px solid var(--teal)}
+.n-fuss .n-next{margin:0 0 12px;font-size:20px}.n-fuss .n-next b{color:var(--sand);margin-right:8px}
+.n-knoepfe{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.n-knoepfe button{background:var(--tief);color:#fff;padding:0 16px}.n-knoepfe button:hover{background:var(--teal)}
+.n-knoepfe .luecke{flex:1}
+
 /* ---------- Handy ---------- */
 #handy{background:var(--hell);min-height:100vh}
 .h-top{background:var(--petrol);color:#fff;padding:28px 22px 34px;display:flex;gap:16px;align-items:center}
@@ -391,6 +407,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
     <button id="edit" title="Taste I">Inhalte</button>
     <button id="leer" title="Taste R: alle Figuren entfernen, zurück zum Anfang">Neu starten</button>
     <a href="#handy">Handy-Ansicht</a>
+    <a href="#notizen" target="_blank" title="Öffnet ein eigenes Fenster nur für die Vortragenden">Notizen</a>
   </nav>
 </div>
 
@@ -412,6 +429,30 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
     <section class="h-stadt"><h2>Deine Stadt</h2><p id="h-stand">Schau auf die Leinwand: hier wächst sie mit.</p><svg id="h-houses" viewBox="0 0 600 150"></svg></section>
     <p style="text-align:center"><a class="link" href="#leinwand">Zur Leinwand-Ansicht</a></p>
   </main>
+</div>
+
+<div id="notizen" class="view">
+  <header class="n-kopf">
+    <div class="n-zeile"><span id="n-wo"></span><span id="n-netz" role="status"></span></div>
+    <h1 id="n-titel"></h1>
+    <p class="n-warn" id="n-warn" hidden></p>
+  </header>
+  <main class="n-text" id="n-text"></main>
+  <footer class="n-fuss">
+    <p class="n-next"><b>Danach</b><span id="n-next"></span></p>
+    <div class="n-knoepfe">
+      <button id="n-zur" type="button" title="Blättert nur die Notizen, nicht die Leinwand">‹ Notiz</button>
+      <button id="n-vor" type="button" title="Blättert nur die Notizen, nicht die Leinwand">Notiz ›</button>
+      <button id="n-live" type="button" hidden>Zur Folie auf der Leinwand</button>
+      <span class="luecke"></span>
+      <button id="n-klein" type="button" aria-label="Schrift kleiner">A−</button>
+      <button id="n-gross" type="button" aria-label="Schrift grösser">A+</button>
+      <button id="n-edit" type="button">Bearbeiten</button>
+      <button id="n-laden" type="button">Datei laden</button>
+      <button id="n-sichern" type="button">Als Datei speichern</button>
+      <input id="n-datei" type="file" accept=".json,application/json" hidden>
+    </div>
+  </footer>
 </div>
 
 <div class="sheet" id="sheet" hidden><div>
@@ -731,20 +772,20 @@ function ladeStand() {
   (st.stimmen || []).forEach(([nr, w]) => { if (optionen().includes(+w)) stimmen.set(String(nr), +w); });
   (st.people || []).forEach(p => p && p.name && addPerson({name: String(p.name).slice(0, 24), job: String(p.job || '').slice(0, 40), nr: String(p.nr || '').slice(0, 20)}, false));
 }
-/* Backup-Folien (F21) liegen hinter der Schlussfolie. Für Stadt, Handys und ntfy bleibt der Pitch beim Schluss. */
+/* Backup-Folien (F21) liegen hinter der Schlussfolie. Für Stadt und Handys bleibt der Pitch beim Schluss, nur die Notizen gehen mit. */
 const anzBackup = () => (D.backup || []).length;
 function zeigeBackup(b) {
   backup = Math.max(0, Math.min(anzBackup(), b));
-  zeichnePunkte(); renderPanel(); speichereStand();
+  zeichnePunkte(); renderPanel(); sync.seite(); speichereStand();
 }
 /* Foto-Kapitel mit mehr als zwei Fotos haben zwei Seiten: erst das erste Foto gross, dann die übrigen.
-   Für Stadt, Haus, Kartoni, Handys und ntfy bleibt es ein einziges Kapitel. */
+   Für Stadt, Haus, Kartoni und Handys bleibt es ein einziges Kapitel, nur die Notizen gehen mit. */
 const teile = k => k && k.layout === 'fotos' && okFotos(k).length > 2 ? 2 : 1;
 const letzterTeil = s => teile(D.kapitel[s - 1]) - 1;
 const zusatzSeiten = bis => D.kapitel.slice(0, Math.max(0, bis)).reduce((n, k) => n + teile(k) - 1, 0);
 function zeigeTeil(t) {
   teil = Math.max(0, Math.min(letzterTeil(step), t));
-  zeichnePunkte(); renderPanel(); speichereStand();
+  zeichnePunkte(); renderPanel(); sync.seite(); speichereStand();
 }
 function weiter() {
   const N = D.kapitel.length;
@@ -1190,18 +1231,31 @@ const sync = (() => {
     if (m.t === 'buerger' && view === 'leinwand') addPerson(m.p);
     if (m.t === 'stimme' && view === 'leinwand') zaehleStimme(m.nr, m.wahl);
     if (m.t === 'step' && view === 'handy') stepAmHandy(m);
+    if ((m.t === 'step' || m.t === 'seite') && view === 'notizen') { bcZeit = +m.z || 0; notizFolge(m); }
+    if (m.t === 'taste' && view === 'leinwand' && $('#sheet').hidden) m.vor ? weiter() : zurueck();
     if (m.t === 'hallo') { if (view === 'leinwand') send(stand()); if (me) send({t: 'buerger', p: me}); }
   };
   if (bc) bc.onmessage = e => onMsg(e.data);
   /* Live-Kanal über ntfy.sh (ohne Konto): Handys schicken ihren Ausweis, die Leinwand schickt das Kapitel. */
   /* resetAb gleich beim Start lesen: Die Leinwand schickt ihren Stand schon vor live() (sonst runde 0 nach dem Neuladen). */
   let kanal = '', resetAb = +(LS.get('ks-reset') || 0);
-  let stepTimer = 0, lastPosted = '';
-  const stand = () => ({t: 'step', step, abst, kapital, runde: resetAb});
+  let stepTimer = 0, lastPosted = '', lastSeite = '', bcZeit = 0;
+  const stand = () => ({t: 'step', step, abst, kapital, runde: resetAb, teil, backup, z: Date.now()});
   const stepAmHandy = m => {
     const st = Math.max(0, Math.min(99, +m.step || 0)), a = Math.max(0, Math.min(2, +m.abst || 0)), kap = +m.kapital || null;
     hRunde = +m.runde || 0;
     handyStadt(st); handyAbst(st, a, kap && optionen().includes(kap) ? kap : (st > 0 ? LS.get('ks-kapital') : null)); handyKasse(st);
+  };
+  /* Gebündelt senden: erst wenn 1.2 s nicht mehr geklickt wurde, und nur wenn sich etwas geändert hat (ntfy: 250 Nachrichten pro Tag und IP-Adresse).
+     Wechselt nur die Fotoseite oder die Backup-Folie, geht «seite» hinaus: Das lesen die Notizen, die Handys nicht. */
+  const plane = m => {
+    if (view !== 'leinwand') return;
+    const sig = `${m.step}/${m.abst}/${m.kapital}`, seite = `${m.teil}/${m.backup}`;
+    clearTimeout(stepTimer);
+    stepTimer = setTimeout(() => {
+      if (sig !== lastPosted) post({...m, t: 'step'}); else if (seite !== lastSeite) post({...m, t: 'seite'});
+      lastPosted = sig; lastSeite = seite;
+    }, 1200);
   };
   const post = m => { if (kanal) fetch('https://ntfy.sh/' + encodeURIComponent(kanal), {method: 'POST', body: JSON.stringify(m)}).catch(() => {}); };
   const clean = p => p && ({name: String(p.name || '').slice(0, 24), job: String(p.job || '').slice(0, 40), nr: String(p.nr || '').slice(0, 20)});
@@ -1210,12 +1264,15 @@ const sync = (() => {
     resetAb = +(LS.get('ks-reset') || 0);
     try {
       const es = new EventSource('https://ntfy.sh/' + encodeURIComponent(kanal) + '/sse?since=3h');
+      es.onopen = () => notizNetz(true); es.onerror = () => notizNetz(false);
       es.onmessage = e => {
         let n, m; try { n = JSON.parse(e.data); if (n.event !== 'message') return; m = JSON.parse(n.message); } catch (err) { return; }
         if (!m || (n.time || 0) * 1000 < resetAb) return;
         if (m.t === 'buerger' && view === 'leinwand') addPerson(clean(m.p));
         if (m.t === 'stimme' && view === 'leinwand') zaehleStimme(m.nr, m.wahl);
         if (m.t === 'step' && view === 'handy') stepAmHandy(m);
+        /* Im selben Browser war die Leinwand schon schneller: ältere Meldungen aus dem Netz übergehen. */
+        if ((m.t === 'step' || m.t === 'seite') && view === 'notizen' && !(+m.z < bcZeit)) notizFolge(m);
       };
     } catch (e) {}
   }
@@ -1234,16 +1291,9 @@ const sync = (() => {
   return {
     live,
     reset() { resetAb = Date.now(); LS.set('ks-reset', resetAb); },
-    /* Kapitelwechsel gebündelt senden: erst wenn 1.2 s nicht mehr geklickt wurde, und nur wenn sich der Stand geändert hat.
-       Spart ntfy-Nachrichten (Tageslimit 250 pro IP-Adresse). */
-    step(s) {
-      const m = stand(), sig = `${m.step}/${m.abst}/${m.kapital}`;
-      if (view === 'leinwand') {
-        clearTimeout(stepTimer);
-        stepTimer = setTimeout(() => { if (sig !== lastPosted) { post(m); lastPosted = sig; } }, 1200);
-      }
-      lastStep = s; send(m); pres();
-    },
+    step(s) { const m = stand(); plane(m); lastStep = s; send(m); pres(); },
+    seite() { const m = {...stand(), t: 'seite'}; plane(m); send(m); },
+    taste(vor) { send({t: 'taste', vor}); },
     stimme(nr, wahl) { const m = {t: 'stimme', nr, wahl}; send(m); post(m); },
     buerger(p, neu) { me = p; send({t: 'buerger', p}); if (neu) post({t: 'buerger', p}); pres(); },
     hallo() { send({t: 'hallo'}); pres(); }
@@ -1315,12 +1365,89 @@ function shrink(file) {
 }
 function applyData() { drawHouses(); drawMap(); go(step); $('#h-titel').textContent = D.stadtname; }
 
+/* ---------- Notizen für die Vortragenden (F24) ----------
+   Die Notizen liegen nur in diesem Browser (ks-notizen), nie in inhalt.json oder in einer ntfy-Nachricht. */
+let nLive = 0, nZeigt = 0, nEdit = false;
+const notizen = () => { const n = LS.get('ks-notizen'); return n && typeof n === 'object' && !Array.isArray(n) ? n : {}; };
+function notizFolien() {
+  const N = D.kapitel.length, ein = t => String(t || '').replace(/\s*\n\s*/g, ' ');
+  return [
+    {key: 'start', wo: 'Startfolie', titel: ein(D.intro.titel), step: 0, abst: 0},
+    {key: 'abstimmung', wo: 'Abstimmung', titel: ein(D.abstimmung && D.abstimmung.frage) || 'Abstimmung', step: 0, abst: 1},
+    {key: 'ergebnis', wo: 'Abstimmung', titel: 'Ergebnis der Abstimmung', step: 0, abst: 2},
+    ...D.kapitel.flatMap((k, i) => Array.from({length: teile(k)}, (_, t) => ({key: `kapitel-${i + 1}${t ? '-seite-' + (t + 1) : ''}`, wo: `Kapitel ${i + 1} von ${N}${teile(k) > 1 ? `, Seite ${t + 1}` : ''}`, titel: ein(k.titel), step: i + 1, teil: t}))),
+    {key: 'schluss', wo: 'Schluss', titel: ein(D.finale.titel), step: N + 1, backup: 0},
+    ...D.backup.map((k, b) => ({key: `backup-${b + 1}`, wo: `Backup-Folie ${b + 1} von ${D.backup.length}`, titel: ein(k.titel), step: N + 1, backup: b + 1}))
+  ];
+}
+function notizFolge(m) {
+  const st = +m.step || 0, i = notizFolien().findIndex(f => f.step === st && (f.abst ?? 0) === (st ? 0 : +m.abst || 0) && (f.teil || 0) === (+m.teil || 0) && (f.backup || 0) === (+m.backup || 0));
+  if (i < 0) return;
+  nLive = i; if (!nEdit) nZeigt = i;
+  zeigeNotiz();
+}
+function notizNetz(ok) { if (view === 'notizen') $('#n-netz').textContent = ok ? 'Verbunden' : 'Keine Verbindung, wird neu versucht'; }
+function zeigeNotiz() {
+  const fs = notizFolien(), f = fs[nZeigt], n = notizen(), box = $('#n-text'), wahl = box.dataset.key !== f.key || box.dataset.edit !== String(nEdit);
+  $('#n-wo').textContent = f.wo; $('#n-titel').textContent = f.titel;
+  $('#n-next').textContent = fs[nZeigt + 1] ? `${/^Backup/.test(fs[nZeigt + 1].wo) ? 'Backup: ' : ''}${fs[nZeigt + 1].titel}` : 'Das war die letzte Folie';
+  const weg = nZeigt !== nLive;
+  $('#n-live').hidden = !weg; $('#n-warn').hidden = !weg;
+  $('#n-warn').textContent = weg ? `Auf der Leinwand ist gerade: ${fs[nLive].wo}, ${fs[nLive].titel}` : '';
+  $('#n-zur').disabled = nZeigt === 0; $('#n-vor').disabled = nZeigt === fs.length - 1;
+  $('#n-edit').textContent = nEdit ? 'Fertig' : 'Bearbeiten';
+  box.style.setProperty('--n-fs', (LS.get('ks-notizgroesse') || 28) + 'px');
+  if (nEdit && !wahl) return;
+  box.dataset.key = f.key; box.dataset.edit = String(nEdit);
+  if (nEdit) { box.innerHTML = '<textarea aria-label="Notiz zu dieser Folie"></textarea>'; box.firstChild.value = n[f.key] || ''; box.firstChild.focus(); }
+  else {
+    const t = String(n[f.key] || '').trim();
+    box.innerHTML = t ? t.split(/\n+/).map(z => `<p>${esc(z)}</p>`).join('')
+      : `<p class="leer">${Object.keys(n).length ? 'Keine Notiz zu dieser Folie. Mit «Bearbeiten» kannst du eine schreiben.' : 'Auf diesem Computer sind noch keine Notizen. Lade unten deine Notizen-Datei oder schreib sie mit «Bearbeiten» direkt hier.'}</p>`;
+  }
+  if (wahl) box.scrollTop = 0;
+}
+const notizBlaettern = d => { nZeigt = Math.max(0, Math.min(notizFolien().length - 1, nZeigt + d)); zeigeNotiz(); };
+$('#n-zur').onclick = () => notizBlaettern(-1);
+$('#n-vor').onclick = () => notizBlaettern(1);
+$('#n-live').onclick = () => { nZeigt = nLive; zeigeNotiz(); };
+$('#n-edit').onclick = () => { nEdit = !nEdit; zeigeNotiz(); };
+const notizSchrift = d => { LS.set('ks-notizgroesse', Math.max(18, Math.min(56, (LS.get('ks-notizgroesse') || 28) + d))); zeigeNotiz(); };
+$('#n-klein').onclick = () => notizSchrift(-4);
+$('#n-gross').onclick = () => notizSchrift(4);
+$('#n-text').addEventListener('input', e => {
+  const n = notizen(), key = $('#n-text').dataset.key;
+  if (e.target.value.trim()) n[key] = e.target.value; else delete n[key];
+  if (!LS.set('ks-notizen', n)) { $('#n-warn').hidden = false; $('#n-warn').textContent = 'Die Notiz konnte in diesem Browser nicht gespeichert werden.'; }
+});
+$('#n-laden').onclick = () => $('#n-datei').click();
+$('#n-datei').onchange = async e => {
+  const datei = e.target.files[0]; if (!datei) return;
+  try {
+    const j = JSON.parse(await datei.text()), q = j && j.typ === 'kinderstadt-notizen' && j.notizen;
+    if (!q || typeof q !== 'object') throw 0;
+    const neu = Object.fromEntries(Object.entries(q).filter(([, t]) => typeof t === 'string'));
+    if (!Object.keys(notizen()).length || confirm('Die Notizen auf diesem Computer durch die Datei ersetzen?')) {
+      if (!LS.set('ks-notizen', neu)) throw 0;
+      nEdit = false; $('#n-text').dataset.key = ''; zeigeNotiz();
+    }
+  } catch (err) { $('#n-warn').hidden = false; $('#n-warn').textContent = 'Diese Datei konnte nicht geladen werden. Es muss eine Notizen-Datei der Kinderstadt sein.'; }
+  e.target.value = '';
+};
+$('#n-sichern').onclick = () => {
+  const a = document.createElement('a'); a.download = 'kinderstadt-notizen.json';
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({typ: 'kinderstadt-notizen', notizen: notizen()}, null, 2) + '\n'], {type: 'application/json'}));
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
 /* ---------- Start ---------- */
 let view = 'leinwand';
 function route() {
-  view = location.hash === '#handy' ? 'handy' : 'leinwand';
+  view = location.hash === '#handy' ? 'handy' : location.hash === '#notizen' ? 'notizen' : 'leinwand';
   $('#leinwand').classList.toggle('on', view === 'leinwand');
   $('#handy').classList.toggle('on', view === 'handy');
+  $('#notizen').classList.toggle('on', view === 'notizen');
+  if (view === 'notizen') { document.title = 'Notizen · Kinderstadt'; $('#n-netz').textContent = 'Verbindet …'; zeigeNotiz(); sync.hallo(); return; }
   if (view === 'handy') { const me = LS.get('ks-ich'); if (me) { zeigeAusweis(me); sync.buerger(me); } handyStadt(hStep); handyAbst(hStep, hAbst, LS.get('ks-kapital')); handyKasse(hStep); sync.hallo(); }
   else { go(step); }
 }
@@ -1362,6 +1489,13 @@ $('#h-form').addEventListener('submit', e => {
 $('#h-neu').onclick = () => { LS.del('ks-ich'); $('#h-form').hidden = false; $('#ausweis').hidden = true; $('#h-name').focus(); };
 
 document.addEventListener('keydown', e => {
+  /* Liegt das Notizfenster vorne, steuern Pfeiltasten und Presenter trotzdem die Leinwand im selben Browser. */
+  if (view === 'notizen') {
+    if (e.target.matches?.('input,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const vor = ['ArrowRight', 'PageDown'].includes(e.key), zur = ['ArrowLeft', 'PageUp'].includes(e.key);
+    if (vor || zur) { e.preventDefault(); sync.taste(vor); }
+    return;
+  }
   if (e.key === 'Escape' && !$('#sheet').hidden) { $('#sheet').hidden = true; return; }
   if (view !== 'leinwand' || !$('#sheet').hidden || e.target.matches?.('input,textarea,select')) return;
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); weiter(); }
@@ -1379,7 +1513,8 @@ const ro = new ResizeObserver(() => {
   syncBuilt();
 });
 ro.observe(document.body);
-window.addEventListener('hashchange', route);
+/* Wechsel in oder aus den Notizen: neu laden, damit der gespeicherte Stand der Leinwand erhalten bleibt. */
+window.addEventListener('hashchange', () => { if (view === 'notizen' || location.hash === '#notizen') location.reload(); else route(); });
 
 fetch('inhalt.json', {cache: 'no-store'}).then(r => r.json()).then(j => {
   FILE = j; D = gendernAlle(LS.get('ks-inhalt') || structuredClone(j));
@@ -1389,7 +1524,7 @@ fetch('inhalt.json', {cache: 'no-store'}).then(r => r.json()).then(j => {
   if (D.pdf === undefined) D.pdf = FILE.pdf || '';
   if (!Array.isArray(D.backup)) D.backup = Array.isArray(FILE.backup) ? structuredClone(FILE.backup) : [];
   drawHouses(); drawMap(); $('#h-titel').textContent = D.stadtname;
-  if (location.hash !== '#handy') ladeStand();
+  if (!['#handy', '#notizen'].includes(location.hash)) ladeStand();
   route(); sync.live();
 }).catch(() => { $('#panel').innerHTML = '<h1>Inhalte konnten nicht geladen werden</h1><p>Die Datei inhalt.json fehlt oder ist fehlerhaft.</p>'; $('#leinwand').classList.add('on'); });
 }
