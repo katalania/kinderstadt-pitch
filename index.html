@@ -117,7 +117,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 /* Titel und Text als Unterraster: Der Text beginnt in allen Spalten auf gleicher Höhe, auch wenn ein Titel zweizeilig ist */
 .lay-spalten .sp{display:grid;grid-row:span 2;grid-template-rows:subgrid}
 /* Spalten-Folien: Titel oben wie überall, Spalten nur so hoch wie der Text und über die ganze Breite (das Haus steht darunter) */
-.panel.kapitel.breit .lay{flex:0 0 auto;margin-top:calc(clamp(16px,2.2vh,32px) + 8vh*var(--tiefer,0));margin-right:calc(clamp(0px,1vw,16px) - var(--feat-w,0px))}
+.panel.kapitel.breit .lay{flex:0 0 auto;margin-top:calc(clamp(16px,2.2vh,32px) + var(--hub,8vh)*var(--tiefer,0));margin-right:calc(clamp(0px,1vw,16px) - var(--feat-w,0px))}
 .lay-spalten .sp{border-radius:8px;padding:clamp(18px,2.4vh,36px) clamp(16px,1.6vw,30px)}
 .lay-spalten .sp b{display:block;font-size:var(--fh);line-height:1.2;margin-bottom:clamp(12px,2vh,28px)}
 /* Stufen */
@@ -128,8 +128,8 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-stufen .lab{text-align:center;font-weight:700;padding-top:6px}
 .lay-stufen .pfeil{display:grid;place-items:center;padding:0 clamp(10px,1.6vw,30px)}
 .lay-stufen .pfeil svg{width:clamp(50px,5vw,96px);height:auto}
-/* Nur so hoch wie der Text und wie die Spalten etwas tiefer unter dem Titel */
-.panel.kapitel .lay-stufen{flex:0 0 auto;margin-top:calc(clamp(16px,2.2vh,32px) + 8vh)}
+/* Nur so hoch wie der Text; --hub: Abstand unter dem Titel, hier grösser als bei den Spalten */
+.panel.kapitel .lay-stufen{--hub:14vh;flex:0 0 auto;margin-top:calc(clamp(16px,2.2vh,32px) + var(--hub))}
 .panel.kapitel .lay-stufen .inhalt{padding:clamp(22px,4vh,48px) 16px;gap:clamp(6px,1.2vh,14px)}
 .lay-stufen.mit-pfeil{grid-auto-columns:auto}.lay-stufen.mit-pfeil .stufe{width:100%}
 /* Ablauf */
