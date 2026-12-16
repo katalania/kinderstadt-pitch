@@ -194,6 +194,10 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-liste .zeile i{display:grid;place-items:center;width:1.6em;aspect-ratio:1;border-radius:50%;font-style:normal;font-size:.85em;font-weight:700}
 .lay-liste .unten{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(10px,1vw,16px);margin-top:clamp(8px,1.6vh,24px)}
 .lay-liste .unten div{border-radius:6px;padding:clamp(12px,1.8vh,22px) clamp(16px,1.6vw,26px)}
+/* Ganze Breite; im letzten Kasten bleibt rechts Platz, weil dort das Haus davor steht */
+.panel.kapitel.breit .lay-liste{--hub:0px;flex:1 1 auto;--fs:clamp(18px,1.45vw,29px);line-height:1.25}
+.panel.kapitel.breit .lay-liste .zeile{padding-top:4px;padding-bottom:4px}
+.panel.kapitel.breit .lay-liste .unten div:last-child{padding-right:var(--feat-w,0px)}
 .lay-liste .unten b{display:block}.lay-liste .unten b::before{content:"";display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--sand);margin-right:10px}
 .lay-liste .unten span{opacity:.9}
 /* Zeitachse */
@@ -810,7 +814,7 @@ function passeTitel() {
 }
 /* Oberkante der Hausformen im Haus-SVG; darüber ist Luft (das SVG ist für den höchsten Turm bemessen) */
 const HAUS_HOCH = {flach: 102, saege: 122, kuppel: 148, giebel: 156, wohnhaus: 180, turm: 215};
-const BREIT = '.lay-spalten, .lay-stufen, .lay-ablauf, .lay-fotos, .lay-kreise, .lay-matrix';
+const BREIT = '.lay-spalten, .lay-stufen, .lay-ablauf, .lay-fotos, .lay-kreise, .lay-matrix, .lay-liste';
 function passeBreite() {
   const P = $('#panel'), lay = P.querySelector(BREIT); if (!lay) { P.classList.remove('breit'); return; }
   P.classList.add('breit');
@@ -820,7 +824,7 @@ function passeBreite() {
     if (fuss && lay.getBoundingClientRect().bottom > fuss.getBoundingClientRect().top - 12 || P.scrollHeight > P.clientHeight + 1) return false;
     if (!F) return true;
     const haus = {l: L.left + F.x - 8, r: L.left + F.x + F.w + 8, t: L.top + F.y + F.h * (215 - (HAUS_HOCH[(D.kapitel[step - 1] || {}).form || 'giebel'] || 215)) / 235 - 8, b: L.top + F.y + F.h + 60};
-    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab, .lay-ablauf li, .notiz p, figcaption, .schild, .kk > div, .lay-matrix li, .lay-matrix .q span, .achse-x span, .band > div')) { const rg = document.createRange(); rg.selectNodeContents(el);
+    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab, .lay-ablauf li, .notiz p, figcaption, .schild, .kk > div, .lay-matrix li, .lay-matrix .q span, .achse-x span, .band > div, .zeile > span, .unten b, .unten span')) { const rg = document.createRange(); rg.selectNodeContents(el);
       for (const z of rg.getClientRects()) if (z.left < haus.r && z.right > haus.l && z.top < haus.b && z.bottom > haus.t) return false; }
     return true;
   };
