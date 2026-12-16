@@ -124,6 +124,10 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-spalten .sp{border-radius:8px;padding:clamp(18px,2.4vh,36px) clamp(16px,1.6vw,30px)}
 .lay-spalten .sp b{display:block;font-size:var(--fh);line-height:1.2;margin-bottom:clamp(12px,2vh,28px)}
 /* Stufen */
+/* Kurze Texte: hohe Kästen mit grösserer Schrift und mehr Luft, wie in der PowerPoint */
+.panel.kapitel.breit .lay-spalten.kurz{min-height:50vh;font-size:clamp(21.5px,1.65vw,34px)}
+.panel.kapitel.breit .lay-spalten.kurz .sp{padding:clamp(26px,5vh,64px) clamp(16px,1.7vw,34px)}
+.panel.kapitel.breit .lay-spalten.kurz .sp b{font-size:clamp(22px,1.95vw,40px);margin-bottom:clamp(20px,4.4vh,56px)}
 .lay-stufen{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:0}
 .lay-stufen .stufe{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0}
 .lay-stufen .kopf{border-radius:8px;text-align:center;font-size:calc(var(--fh)*1.25);font-weight:700;padding:clamp(10px,1.8vh,22px) 12px}
@@ -747,7 +751,7 @@ function layoutHTML(k, seite = null) {
           return `<div><i>${okBild(bild) ? `<img alt="${esc(n)}" src="${esc(bild)}">` : esc(n.trim().charAt(0))}</i><b>${esc(n)}</b><span>${esc(r)}</span></div>`; }).join('')}</div></div></div>`;
     }
     case 'spalten':
-      return `<div class="lay lay-spalten">${kt.map((c, i) => `<div class="sp ${FARBEN[i % 3]}"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('')}</div>`;
+      return `<div class="lay lay-spalten${kt.every(c => String(c.text || '').length <= 100) ? ' kurz' : ''}">${kt.map((c, i) => `<div class="sp ${FARBEN[i % 3]}"><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('')}</div>`;
     case 'stufen':
       return `<div class="lay lay-stufen${kt.length === 2 ? ' mit-pfeil' : ''}" style="${kt.length === 2 ? 'grid-template-columns:1fr auto 1fr' : ''}">${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel);
         return `${i ? `<div class="pfeil">${PFEIL}</div>` : ''}<div class="stufe"><div class="kopf c1">${esc(a)}</div><div class="inhalt c2">${String(c.text).split(/,\s*/).map(t => `<span>${esc(t)}</span>`).join('')}</div><div class="lab">${esc(b)}</div></div>`; }).join('')}</div>`;
