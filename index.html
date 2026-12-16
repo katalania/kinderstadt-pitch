@@ -170,17 +170,19 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 /* Matrix */
 .lay-matrix{font-size:clamp(17px,1.3vw,29px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:clamp(14px,1.6vw,30px)}
 /* Breit: Matrix bis ganz unten, schmales Infofeld rechts über dem Haus */
-.panel.kapitel.breit .lay-matrix{--hub:0px;flex:1 1 auto;margin-bottom:8px;grid-template-columns:minmax(0,1fr) clamp(236px,18vw,360px)}
+.panel.kapitel.breit .lay-matrix{--hub:0px;flex:1 1 auto;margin-bottom:8px;grid-template-columns:minmax(0,1fr) clamp(262px,18.6vw,360px)}
 .panel.kapitel.breit .lay-matrix .feld{font-size:1.08em}
-.panel.kapitel.breit .lay-matrix .liste{align-self:start;justify-content:flex-start;gap:clamp(6px,1vh,12px);font-size:clamp(13.6px,1.15vw,23px);line-height:1.22;padding:clamp(10px,1.4vh,18px) clamp(12px,1vw,18px)}
-.panel.kapitel.breit .lay-matrix .liste .sub{display:block;font-size:max(14px,.88em)}
+.panel.kapitel.breit .lay-matrix .liste{align-self:start;justify-content:flex-start;gap:clamp(5px,.95vh,12px);font-size:clamp(13.6px,1.15vw,23px);line-height:1.2;padding:clamp(8px,1.3vh,18px) clamp(12px,1vw,18px)}
+.panel.kapitel.breit .lay-matrix .liste .sub{display:block;font-size:max(14px,.95em)}
 .lay-matrix .feld{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr auto;font-size:.88em}
 .lay-matrix .achse-y{grid-row:1/3;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;color:var(--petrol);display:flex;justify-content:space-between;padding:0 6px;border-right:2px solid var(--petrol);margin-right:8px}
 .lay-matrix .quad{grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
-.lay-matrix .q{background:#dfe7ea;border-radius:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:8px;text-align:center;position:relative}
-.lay-matrix .q small{position:absolute;bottom:6px;left:0;right:0;color:var(--schiefer);font-size:.78em}
-.lay-matrix .q span::before{content:"";display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--teal);margin-right:6px;vertical-align:-.05em}
-.lay-matrix .q span.gold{font-weight:700}.lay-matrix .q span.gold::before{background:var(--bronze)}
+.lay-matrix .q{background:#e3e8ea;border-radius:8px;position:relative}
+.lay-matrix .q small{position:absolute;bottom:2.5%;left:0;right:0;text-align:center;color:#8fa3aa;font-weight:600;font-size:.8em}
+/* Angebote als Kreis mit Namen darunter; --x/--y ist die Mitte des Kreises im Feld */
+.lay-matrix .q span{--d:2.1em;position:absolute;left:var(--x);top:calc(var(--y) - var(--d)/2);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.25em;white-space:nowrap;line-height:1.15;font-size:.9em;color:var(--text)}
+.lay-matrix .q span::before{content:"";width:var(--d);height:var(--d);border-radius:50%;background:var(--teal)}
+.lay-matrix .q span.gold{--d:3em;font-weight:700}.lay-matrix .q span.gold::before{background:var(--bronze)}
 .lay-matrix .achse-x{grid-column:2;display:flex;justify-content:space-between;border-top:2px solid var(--petrol);margin-top:8px;padding-top:4px;color:var(--petrol)}
 .lay-matrix .liste{background:var(--hell);border-radius:8px;padding:clamp(10px,1.6vh,20px) clamp(14px,1.4vw,24px);display:flex;flex-direction:column;justify-content:space-around;font-size:.9em;list-style:none;margin:0}
 .lay-matrix .liste .sub{font-size:max(15px,.85em)}
@@ -871,7 +873,11 @@ function layoutHTML(k, seite = null) {
       return `<div class="lay lay-kreise">${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel); return `<div class="kk"><i class="${['c1', 'c2', 'c6', 'c5'][i % 4]}"></i><div><b>${esc(a)}</b>${b ? `<strong>${esc(b)}</strong>` : ''}${esc(c.text)}</div></div>`; }).join('')}</div>`;
     case 'matrix': {
       const q = kt.slice(0, 4), tz = zeilen(k.text);
-      const namen = c => String(c.text || '').split(/,\s*/).filter(Boolean).map(n => `<span class="${/kinderstadt/i.test(n) ? 'gold' : ''}">${esc(n)}</span>`).join('');
+      /* «Unk City (62/57)»: 62 % von links, 57 % von oben im Feld. Ohne Angabe untereinander in der Mitte. */
+      const namen = c => String(c.text || '').split(/,\s*/).filter(Boolean).map((n, i, alle) => {
+        const m = n.match(/^(.*?)\s*\((\d{1,3})\s*\/\s*(\d{1,3})\)\s*$/), name = m ? m[1] : n;
+        const x = m ? Math.min(100, +m[2]) : 50, y = m ? Math.min(100, +m[3]) : Math.round((i + .5) / alle.length * 80);
+        return `<span class="${/kinderstadt/i.test(name) ? 'gold' : ''}" style="--x:${x}%;--y:${y}%">${esc(name)}</span>`; }).join('');
       const band = tz.map((z, i) => { const [a, b] = doppel(z); return `<div><b class="${i ? 'gold' : ''}">${i ? '' : '<i></i>'}${esc(a)}</b>${esc(b)}</div>`; }).join('');
       return `<div class="lay lay-matrix"><div class="feld"><div class="achse-y"><span>Wissen</span><span>Erleben &amp; Gestalten</span></div>
         <div class="quad">${q.map(c => `<div class="q">${namen(c)}<small>${esc(c.titel)}</small></div>`).join('')}</div>
@@ -1323,7 +1329,7 @@ function editor() {
     <label class="wide">Titel (Enter setzt einen festen Zeilenumbruch)<textarea data-f="titel" rows="2" style="min-height:0">${esc(k.titel)}</textarea></label>
     <label class="wide">Text (neue Zeile = neuer Absatz)<textarea data-f="text">${esc(k.text)}</textarea></label>
     <label class="wide">Aufzählung (eine Zeile pro Punkt, optional)<textarea data-f="punkte">${esc((k.punkte || []).join('\n'))}</textarea></label>
-    <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
+    <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)${k.layout === 'matrix' ? ' Matrix: Angebote mit Komma trennen, dahinter die Stelle im Feld, z. B. «Unk City (62/57)» = 62 % von links, 57 % von oben.' : ''}<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
     <label class="wide">Fotos (optional, 1 bis 4, eine Zeile pro Foto: «bilder/datei.jpg: Bildunterschrift»; die Datei muss im Ordner app/bilder liegen)<textarea data-f="fotos">${esc((k.fotos || []).map(f => f.text ? `${f.src}: ${f.text}` : f.src).join('\n'))}</textarea></label>
     <label class="wide">Layout (wie in der PowerPoint; die Felder oben liefern den Inhalt)<select data-f="layout">${Object.entries(LAYOUTS).map(([v, n]) => `<option value="${v}"${(k.layout || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     ${k.layout === 'ebenen' ? portraitEditor(k) : ''}
