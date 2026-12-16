@@ -128,6 +128,9 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-stufen .lab{text-align:center;font-weight:700;padding-top:6px}
 .lay-stufen .pfeil{display:grid;place-items:center;padding:0 clamp(10px,1.6vw,30px)}
 .lay-stufen .pfeil svg{width:clamp(50px,5vw,96px);height:auto}
+/* Nur so hoch wie der Text und wie die Spalten etwas tiefer unter dem Titel */
+.panel.kapitel .lay-stufen{flex:0 0 auto;margin-top:calc(clamp(16px,2.2vh,32px) + 8vh)}
+.panel.kapitel .lay-stufen .inhalt{padding:clamp(22px,4vh,48px) 16px;gap:clamp(6px,1.2vh,14px)}
 .lay-stufen.mit-pfeil{grid-auto-columns:auto}.lay-stufen.mit-pfeil .stufe{width:100%}
 /* Ablauf */
 .lay-ablauf{grid-template-rows:1fr auto;align-content:center}
@@ -765,7 +768,7 @@ function folieInhalt(k) {
 }
 /* Spalten über die ganze Breite; schmal wie die anderen Folien nur, wenn das grosse Haus sonst Text verdecken würde */
 function passeBreite() {
-  const P = $('#panel'), lay = P.querySelector('.lay-spalten'); if (!lay) { P.classList.remove('breit'); return; }
+  const P = $('#panel'), lay = P.querySelector('.lay-spalten, .lay-stufen'); if (!lay) { P.classList.remove('breit'); return; }
   P.classList.add('breit');
   const F = featRect(), L = $('#leinwand').getBoundingClientRect(), fuss = P.querySelector('footer');
   /* Das Haus darf die Kästchen überdecken, aber keinen Text: Zeilen der Texte gegen Haus und Namen prüfen */
@@ -773,7 +776,7 @@ function passeBreite() {
     if (fuss && lay.getBoundingClientRect().bottom > fuss.getBoundingClientRect().top - 12 || P.scrollHeight > P.clientHeight + 1) return false;
     if (!F) return true;
     const haus = {l: L.left + F.x - 8, r: L.left + F.x + F.w + 8, t: L.top + F.y - 8, b: L.top + F.y + F.h + 60};
-    for (const el of lay.querySelectorAll('.sp > *')) { const rg = document.createRange(); rg.selectNodeContents(el);
+    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab')) { const rg = document.createRange(); rg.selectNodeContents(el);
       for (const z of rg.getClientRects()) if (z.left < haus.r && z.right > haus.l && z.top < haus.b && z.bottom > haus.t) return false; }
     return true;
   };
@@ -781,7 +784,7 @@ function passeBreite() {
   for (const t of [1, .75, .5, .25, 0]) { lay.style.setProperty('--tiefer', t); if (passt()) return; }
   P.classList.remove('breit');
 }
-addEventListener('resize', () => { if ($('#panel .lay-spalten')) passeBreite(); });
+addEventListener('resize', () => { if ($('#panel .lay-spalten, #panel .lay-stufen')) passeBreite(); });
 function renderPanel() {
   const N = D.kapitel.length, P = $('#panel'), logo = LOGO;
   const foot = `<footer><span>${backup ? 'Backup ' + backup : step + 1}</span><span>${esc(D.stadtname)}</span></footer>`;
@@ -806,7 +809,7 @@ function renderPanel() {
     const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     const pts = (k.punkte || []).filter(Boolean);
     const kap = leinwandKapital(), lay = layoutHTML(k);
-    if (lay) { P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${lay}${foot}`; if (k.layout === 'spalten') passeBreite(); return; }
+    if (lay) { P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${lay}${foot}`; if (k.layout === 'spalten' || k.layout === 'stufen') passeBreite(); return; }
     P.innerHTML = `${logo}<h1>${esc(k.titel)}</h1>${paras}
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       ${kartenHTML(Array.isArray(k.karten) ? k.karten.slice(0, 4) : [])}${fotosHTML(k)}
