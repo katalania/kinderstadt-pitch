@@ -316,22 +316,111 @@
   },
   "backup": [
     {
-      "titel": "Budget im Detail",
-      "text": "Platzhalter: Inhalt folgt.",
-      "punkte": [],
-      "bild": ""
+      "titel": "Sach- und Materialsponsoring",
+      "text": "Paket Grossstadt\nSach- und Materialsponsoring",
+      "punkte": [
+        "Nennung als Unterstützer:in bei Pressearbeit, Webseite und Social Media",
+        "Möglichkeit als Testimonial für die kommende Kinderstadt (Statement für eigene Werbenutzung)",
+        "Limitiertes Bildmaterial für eigene Promotion, nur mit schriftlicher Einwilligung der Eltern bzw. ohne erkennbare Kinder"
+      ],
+      "bild": "",
+      "karten": [],
+      "layout": "paketbox"
     },
     {
-      "titel": "Ablauf der Kinderstadt",
-      "text": "Platzhalter: Inhalt folgt.",
-      "punkte": [],
-      "bild": ""
+      "titel": "Das Kinderstadt-Kit: Alles für die eigenständige Durchführung",
+      "text": "Standardisiertes Grundlagenpaket",
+      "punkte": [
+        "Leitfaden: vorhanden",
+        "Rollen: vorhanden",
+        "Materiallisten: vorhanden",
+        "Pädagogische Unterlagen: in Arbeit",
+        "Sicherheitskonzept: vorhanden",
+        "KI & Datenschutz: vorhanden",
+        "Checklisten: vorhanden",
+        "Onboarding: geplant"
+      ],
+      "bild": "",
+      "karten": [],
+      "layout": "kacheln"
     },
     {
-      "titel": "Team und Partner",
-      "text": "Platzhalter: Inhalt folgt.",
+      "titel": "Digitale Unterstützung",
+      "text": "Technologie als Unterstützung des analogen Erlebnisses",
+      "punkte": [
+        "Anmeldeprozesse",
+        "Datenschutzkonforme Datenverwaltung",
+        "Helfer:innenkoordination",
+        "Standortanforderungen",
+        "Projektmanagement",
+        "Digitale Dokumentation und Feedback"
+      ],
+      "bild": "",
+      "karten": [],
+      "layout": "kaestchen"
+    },
+    {
+      "titel": "Sicher für Kinder – und für ihre Daten",
+      "text": "Grundlage: Datenschutz- und IT-Weisung thesocialhub (V 2.0, 03.10.2026) · Sicherheitskonzept Kinderstadt",
       "punkte": [],
-      "bild": ""
+      "bild": "",
+      "karten": [
+        {
+          "titel": "Datenschutz · nach revDSG",
+          "text": "Kinderdaten und Fotos nur mit schriftlicher Einwilligung der Eltern | Schweigepflicht für alle Mitarbeitenden und Freiwilligen"
+        },
+        {
+          "titel": "KI-Nutzung · bewusst und geschützt",
+          "text": "KI nur über verschlüsselte Dienste | Keine Personendaten in öffentlichen KI-Tools"
+        },
+        {
+          "titel": "Sicherheitskonzept · vor Ort in der Kinderstadt",
+          "text": "Check-in/Check-out und Erste Hilfe vor Ort | Werkzeuge nur unter Aufsicht, Fluchtwege immer frei | Kein Mobbing, keine Gewalt – Rückzugsort für Kinder"
+        }
+      ],
+      "layout": "punktspalten"
+    },
+    {
+      "titel": "So setzt sich eine Kinderstadt zusammen",
+      "text": "Pro Kinderstadt rechnen wir mit CHF 50’000. Petrol zeigt, was thesocialhub liefert, Sand, was Partner vor Ort liefern.\nGrundlage: Budgetvarianten Kinderstadt, Stand 19.11.2026 (5 Tage vor Ort). Richtwert CHF 50’000 pro Kinderstadt. GS = Geschäftsstelle.",
+      "punkte": [
+        "Intern: thesocialhub | Kit, Begleitung, Geschäftsstelle; in Variante 1 auch die Durchführung",
+        "Extern: Jugendarbeitsstelle, Schule, Partner | Durchführung vor Ort: Personal, Vorbereitung, Projektkosten",
+        "Das Kit von thesocialhub: Leitfaden · Rollen · Materiallisten · Checklisten · Sicherheitskonzept · Onboarding · KI & Datenschutz · pädagogische Unterlagen (geplant)"
+      ],
+      "bild": "",
+      "karten": [
+        {
+          "titel": "Variante 1",
+          "text": "Vor Ort: thesocialhub (2 Personen) (intern) | thesocialhub: Leitung, Team, Kit, Begleitung | CHF 37’250 · 74,5 % · Durchführung | CHF 12’750 · 25,5 % · Kit, GS"
+        },
+        {
+          "titel": "Variante 2",
+          "text": "Vor Ort: Jugendarbeitsstelle (extern) | thesocialhub: Kit, Begleitung | CHF 21’000 · 42,0 % · Durchführung | CHF 29’000 · 58,0 % · Kit, Begleitung, GS"
+        },
+        {
+          "titel": "Variante 3",
+          "text": "Vor Ort: Schule oder Partner vor Ort (extern) | thesocialhub: Kit, Begleitung | CHF 17’800 · 35,6 % · Durchführung | CHF 32’200 · 64,4 % · Kit, Begleitung, GS"
+        }
+      ],
+      "layout": "kosten"
+    },
+    {
+      "titel": "Team & Kontakt",
+      "text": "Kontakt: the social hub | CH-8003 Zürich | info@thesocialhub.ch | www.thesocialhub.ch\nInstagram: @socialhub_community",
+      "punkte": [
+        "Selina Merz: Co-Gründerin • Vorstand",
+        "Simone Allenspach: Co-Gründerin • Vorstand",
+        "Marco Steiner: Vorstand"
+      ],
+      "bild": "",
+      "karten": [],
+      "layout": "team",
+      "portraits": {
+        "Selina Merz": "bilder/team-selina-merz.jpg",
+        "Simone Allenspach": "bilder/team-simone-allenspach.jpg",
+        "Marco Steiner": "bilder/team-marco-steiner.jpg"
+      }
     }
   ],
   "abstimmung": {
