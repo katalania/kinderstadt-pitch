@@ -170,7 +170,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 /* Matrix */
 .lay-matrix{font-size:clamp(17px,1.3vw,29px);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:clamp(14px,1.6vw,30px)}
 /* Breit: Matrix bis ganz unten, schmales Infofeld rechts über dem Haus */
-.panel.kapitel.breit .lay-matrix{--hub:0px;flex:1 1 auto;margin-bottom:8px;grid-template-columns:minmax(0,1fr) clamp(262px,18.6vw,360px)}
+.panel.kapitel.breit .lay-matrix{--hub:0px;flex:1 1 auto;margin-bottom:8px;margin-right:calc(clamp(0px,1vw,16px) - var(--feat-w,0px) - 64px);column-gap:clamp(22px,2.2vw,42px);grid-template-columns:minmax(0,1fr) clamp(262px,18.6vw,360px)}
 .panel.kapitel.breit .lay-matrix .feld{font-size:1.08em}
 .panel.kapitel.breit .lay-matrix .liste{align-self:start;justify-content:flex-start;gap:clamp(5px,.95vh,12px);font-size:clamp(13.6px,1.15vw,23px);line-height:1.2;padding:clamp(8px,1.3vh,18px) clamp(12px,1vw,18px)}
 .panel.kapitel.breit .lay-matrix .liste .sub{display:block;font-size:max(14px,.95em)}
