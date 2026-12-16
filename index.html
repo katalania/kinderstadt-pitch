@@ -205,15 +205,18 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 /* Zeitachse */
 .lay-zeit{grid-template-rows:auto 1fr;font-size:clamp(17px,1.35vw,29px)}
 .lay-zeit .vision{margin:0;font-size:inherit;max-width:none}
-.lay-zeit ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(14px,1.6vw,30px);position:relative;align-content:start;padding-top:clamp(6px,2vh,30px)}
-.lay-zeit ol::before{content:"";position:absolute;left:clamp(30px,2.6vw,50px);right:16%;top:calc(clamp(6px,2vh,30px) + clamp(60px,5vw,96px)/2);height:3px;background:var(--teal)}
+.lay-zeit ol{--gap:clamp(14px,1.6vw,30px);list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--gap);position:relative;align-content:start;padding-top:clamp(6px,2vh,30px)}
+.lay-zeit ol::before{content:"";position:absolute;left:clamp(30px,2.6vw,50px);right:calc((100% - (var(--n) - 1)*var(--gap))/var(--n) - clamp(60px,5vw,96px)/2);top:calc(clamp(6px,2vh,30px) + clamp(60px,5vw,96px)/2);height:3px;background:var(--teal)}
 .lay-zeit li i{display:block;width:clamp(60px,5vw,96px);aspect-ratio:1;border-radius:50%;position:relative;margin-bottom:14px}
 /* Ganze Breite, etwas grössere Schrift; die Texte beginnen auf gleicher Höhe, auch wenn ein Titel zweizeilig ist */
-.panel.kapitel.breit .lay-zeit{--hub:3vh;--fh:clamp(19px,1.6vw,32px);font-size:clamp(17.5px,1.42vw,28.5px);line-height:1.36;gap:clamp(6px,1.2vh,16px)}
+.panel.kapitel.breit .lay-zeit{--hub:3vh;margin-right:calc(clamp(0px,1vw,16px) - var(--feat-w,0px) - 64px);--fh:clamp(19px,1.6vw,32px);font-size:clamp(17.5px,1.42vw,28.5px);line-height:1.36;gap:clamp(6px,1.2vh,16px)}
 .panel.kapitel.breit .lay-zeit li i{margin-bottom:8px}
 .panel.kapitel.breit .lay-zeit ol{grid-template-rows:auto auto auto 1fr;row-gap:0}
-.panel.kapitel.breit .lay-zeit li{display:grid;grid-row:span 4;grid-template-rows:subgrid}
+.panel.kapitel.breit .lay-zeit ol>li{display:grid;grid-row:span 4;grid-template-rows:subgrid}
 .lay-zeit li .jahr{display:block;font-size:calc(var(--fh)*1.3);font-weight:700}
+.lay-zeit ul{margin:0;padding:0;list-style:none;font-size:1.04em}
+.lay-zeit ul li{position:relative;padding-left:1.15em;margin:0 0 .2em}
+.lay-zeit ul li::before{content:"";position:absolute;left:.1em;top:.55em;width:.32em;height:.32em;border-radius:50%;background:currentColor}
 .lay-zeit li b{display:block;font-size:var(--fh);margin:2px 0 8px}
 /* Pakete */
 /* ---------- Backup-Folien (F21): ohne Haus, ganze Breite bis unter das Logo ---------- */
@@ -889,7 +892,7 @@ function layoutHTML(k, seite = null) {
       return `<div class="lay lay-liste" style="--n:${kt.length}">${kt.map((c, i) => `<div class="zeile"><i class="${['c1', 'c2', 'c6', 'c3'][i % 4]}">${i + 1}</i><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('')}
         ${pts.length ? `<div class="unten">${pts.map((p, i) => { const [a, b] = doppel(p); return `<div class="${i % 2 ? 'c2' : 'c1'}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`; }).join('')}</div>` : ''}</div>`;
     case 'zeitachse':
-      return `<div class="lay lay-zeit">${k.text ? `<p class="vision">${esc(k.text)}</p>` : '<span></span>'}<ol>${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel); return `<li><i class="${['c1', 'c2', 'c5'][i % 3]}"></i><span class="jahr">${esc(a)}</span><b>${esc(b)}</b><span>${esc(c.text)}</span></li>`; }).join('')}</ol></div>`;
+      return `<div class="lay lay-zeit">${k.text ? `<p class="vision">${esc(k.text)}</p>` : '<span></span>'}<ol style="--n:${kt.length}">${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel), zp = teileStrich(c.text); return `<li><i class="${['c1', 'c2', 'c5'][i % 3]}"></i><span class="jahr">${esc(a)}</span><b>${esc(b)}</b>${zp.length > 1 ? `<ul>${zp.map(z => `<li><span>${esc(z)}</span></li>`).join('')}</ul>` : `<span>${esc(c.text)}</span>`}</li>`; }).join('')}</ol></div>`;
     case 'pakete': {
       const tz = zeilen(k.text);
       return `<div class="lay lay-pakete" style="--n:${kt.length}">${kt.map(c => `<div class="kopf">${esc(c.titel)}</div>`).join('')}
@@ -1329,7 +1332,7 @@ function editor() {
     <label class="wide">Titel (Enter setzt einen festen Zeilenumbruch)<textarea data-f="titel" rows="2" style="min-height:0">${esc(k.titel)}</textarea></label>
     <label class="wide">Text (neue Zeile = neuer Absatz)<textarea data-f="text">${esc(k.text)}</textarea></label>
     <label class="wide">Aufzählung (eine Zeile pro Punkt, optional)<textarea data-f="punkte">${esc((k.punkte || []).join('\n'))}</textarea></label>
-    <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)${k.layout === 'matrix' ? ' Matrix: Angebote mit Komma trennen, dahinter die Stelle im Feld, z. B. «Unk City (62/57)» = 62 % von links, 57 % von oben.' : ''}<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
+    <label class="wide">Karten (optional, 2 bis 4, eine Zeile pro Karte: «Überschrift: Text»)${k.layout === 'zeitachse' ? ' Zeitachse: Mit « | » getrennt gibt es Aufzählungspunkte.' : ''}${k.layout === 'matrix' ? ' Matrix: Angebote mit Komma trennen, dahinter die Stelle im Feld, z. B. «Unk City (62/57)» = 62 % von links, 57 % von oben.' : ''}<textarea data-f="karten">${esc((k.karten || []).map(c => `${c.titel}: ${c.text}`).join('\n'))}</textarea></label>
     <label class="wide">Fotos (optional, 1 bis 4, eine Zeile pro Foto: «bilder/datei.jpg: Bildunterschrift»; die Datei muss im Ordner app/bilder liegen)<textarea data-f="fotos">${esc((k.fotos || []).map(f => f.text ? `${f.src}: ${f.text}` : f.src).join('\n'))}</textarea></label>
     <label class="wide">Layout (wie in der PowerPoint; die Felder oben liefern den Inhalt)<select data-f="layout">${Object.entries(LAYOUTS).map(([v, n]) => `<option value="${v}"${(k.layout || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     ${k.layout === 'ebenen' ? portraitEditor(k) : ''}
