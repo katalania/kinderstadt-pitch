@@ -215,6 +215,10 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-zeit li b{display:block;font-size:var(--fh);margin:2px 0 8px}
 /* Pakete */
 .lay-pakete{grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));column-gap:clamp(12px,1.2vw,22px);row-gap:clamp(6px,1.2vh,14px)}
+/* Ganze Breite; unten rechts bleibt der Text frei, weil dort das Haus davor steht */
+.panel.kapitel.breit .lay-pakete{--hub:0px;flex:1 1 auto;--fs:clamp(18px,1.45vw,29px)}
+.panel.kapitel.breit .lay-pakete .kopf{font-size:calc(var(--fs)*.93)}
+.panel.kapitel.breit .lay-pakete .preis,.panel.kapitel.breit .lay-pakete .notiz{padding-right:var(--feat-w,0px)}
 .lay-pakete .kopf{font-weight:700;font-size:var(--fs);color:var(--petrol);padding-left:12px}
 .lay-pakete .paket{border-radius:6px;padding:clamp(14px,2vh,30px) clamp(16px,1.6vw,28px);display:flex;flex-direction:column;justify-content:center;max-height:340px}
 .lay-pakete .paket .gzahl{font-size:calc(var(--fh)*1.8);font-weight:700;line-height:1}
@@ -819,7 +823,7 @@ function passeTitel() {
 }
 /* Oberkante der Hausformen im Haus-SVG; darüber ist Luft (das SVG ist für den höchsten Turm bemessen) */
 const HAUS_HOCH = {flach: 102, saege: 122, kuppel: 148, giebel: 156, wohnhaus: 180, turm: 215};
-const BREIT = '.lay-spalten, .lay-stufen, .lay-ablauf, .lay-fotos, .lay-kreise, .lay-matrix, .lay-liste, .lay-zeit';
+const BREIT = '.lay-spalten, .lay-stufen, .lay-ablauf, .lay-fotos, .lay-kreise, .lay-matrix, .lay-liste, .lay-zeit, .lay-pakete';
 function passeBreite() {
   const P = $('#panel'), lay = P.querySelector(BREIT); if (!lay) { P.classList.remove('breit'); return; }
   P.classList.add('breit');
@@ -829,7 +833,7 @@ function passeBreite() {
     if (fuss && lay.getBoundingClientRect().bottom > fuss.getBoundingClientRect().top - 12 || P.scrollHeight > P.clientHeight + 1) return false;
     if (!F) return true;
     const haus = {l: L.left + F.x - 8, r: L.left + F.x + F.w + 8, t: L.top + F.y + F.h * (215 - (HAUS_HOCH[(D.kapitel[step - 1] || {}).form || 'giebel'] || 215)) / 235 - 8, b: L.top + F.y + F.h + 60};
-    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab, .lay-ablauf li, .notiz p, figcaption, .schild, .kk > div, .lay-matrix li, .lay-matrix .q span, .achse-x span, .band > div, .zeile > span, .unten b, .unten span, .vision, .lay-zeit li span')) { const rg = document.createRange(); rg.selectNodeContents(el);
+    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab, .lay-ablauf li, .notiz p, figcaption, .schild, .kk > div, .lay-matrix li, .lay-matrix .q span, .achse-x span, .band > div, .zeile > span, .unten b, .unten span, .vision, .lay-zeit li span, .unter, .preis b, .preis li, .lay-pakete .notiz')) { const rg = document.createRange(); rg.selectNodeContents(el);
       for (const z of rg.getClientRects()) if (z.left < haus.r && z.right > haus.l && z.top < haus.b && z.bottom > haus.t) return false; }
     return true;
   };
