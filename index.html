@@ -223,7 +223,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .panel.backup .lay{margin-right:calc(72px + clamp(0px,1vw,16px) - clamp(130px,9vw,170px));margin-bottom:8px}
 .panel.backup h1:not(.fest)+.lay:not(.lay-kacheln,.lay-kosten){margin-top:clamp(34px,5.4vh,70px)}
 /* Viel Inhalt: Titel auf einer Zeile, damit unten genug Höhe bleibt */
-.panel.backup h1:not(.fest):has(+.lay-kosten){font-size:clamp(34px,3.1vw,60px);max-width:none}
+.panel.backup h1:not(.fest):has(+:is(.lay-kosten,.lay-kostenkasten)){font-size:clamp(34px,3.1vw,60px);max-width:none}
 .lay .ut{color:var(--teal);font-weight:700;font-size:var(--fh);line-height:1.2}
 .lay .quelle{color:var(--schiefer);font-size:max(14px,.66em)}
 .lay-paketbox{grid-template-columns:minmax(0,.6fr) minmax(0,1fr);gap:clamp(14px,1.8vw,36px);--fs:clamp(20px,1.7vw,33px);max-height:72vh}
@@ -248,6 +248,16 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-punktspalten li{position:relative;padding-left:1.35em}.lay-punktspalten li::before{content:"";position:absolute;left:0;top:.38em;width:.6em;height:.6em;border-radius:50%;background:var(--teal)}
 .lay-punktspalten .c5+ul li::before{background:var(--bronze)}
 .lay-punktspalten .quelle{grid-column:1/-1}
+/* Zwei Kostenkästen */
+.panel.backup .lay-kostenkasten{flex:0 0 auto;display:block;--fs:clamp(15px,min(1.35vw,2.3vh),28px);font-size:var(--fs);line-height:1.32}
+.lay-kostenkasten h2{font-size:1.5em;color:var(--petrol);margin-bottom:clamp(12px,2.2vh,28px)}
+.lay-kostenkasten .rahmen{background:var(--hell);border-radius:18px;padding:clamp(14px,2.4vh,30px) clamp(16px,1.7vw,34px);display:flex;gap:clamp(20px,3.6vw,72px)}
+.lay-kostenkasten .kb{padding:clamp(14px,2.2vh,28px) clamp(14px,1.4vw,28px)}
+.lay-kostenkasten .kb>b{display:block;font-size:1.75em;line-height:1.15;margin-bottom:.15em;white-space:nowrap}
+.lay-kostenkasten .kb>span{display:block;font-size:1.08em}
+.lay-kostenkasten ul{list-style:none;margin:clamp(10px,2vh,24px) 0 0;padding:0;font-size:1em;font-weight:600}
+.lay-kostenkasten li{position:relative;padding-left:1.2em;margin:0}
+.lay-kostenkasten li::before{content:"";position:absolute;left:.1em;top:.52em;width:.32em;height:.32em;border-radius:50%;background:currentColor}
 .lay-kosten{--fs:clamp(15px,1.2vw,23.5px);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(8px,1.4vh,18px);line-height:1.28}
 .lay-kosten .ein{font-size:calc(var(--fs)*1.06)}
 .lay-kosten .quelle{font-size:max(13px,.7em)}
@@ -846,7 +856,7 @@ const kartenHTML = kt => kt.length ? `<div class="karten${kt.length === 3 ? ' n3
 const LAYOUTS = {
   '': 'Standard', ebenen: 'Ebenen (Team)', spalten: 'Spalten', stufen: 'Stufen mit Pfeil', ablauf: 'Ablauf (Kreise auf Linie)', fotos: 'Fotos als Collage',
   kreise: 'Kästen mit Kreis', matrix: 'Matrix', liste: 'Nummerierte Liste', zeitachse: 'Zeitachse', pakete: 'Pakete',
-  paketbox: 'Kasten mit Punkten (Backup)', kacheln: 'Kacheln mit Status (Backup)', kaestchen: 'Kästchen mit Kreis (Backup)', punktspalten: 'Spalten mit Punkten (Backup)', kosten: 'Kostenbalken (Backup)', team: 'Team mit Kontakt (Backup)'
+  paketbox: 'Kasten mit Punkten (Backup)', kacheln: 'Kacheln mit Status (Backup)', kaestchen: 'Kästchen mit Kreis (Backup)', punktspalten: 'Spalten mit Punkten (Backup)', kosten: 'Kostenbalken (Backup)', kostenkasten: 'Zwei Kostenkästen (Backup)', team: 'Team mit Kontakt (Backup)'
 };
 const vorPunkt = t => { const i = String(t || '').indexOf(' · '); return i < 0 ? [String(t || ''), ''] : [t.slice(0, i), t.slice(i + 3)]; };
 const zeilen = t => String(t || '').split(/\n+/).map(z => z.trim()).filter(Boolean);
@@ -927,6 +937,11 @@ function layoutHTML(k, seite = null) {
         <div class="vars">${kt.map(c => { const ts = teileStrich(c.text), bal = ts.filter(x => /%/.test(x)), wie = ts.filter(x => !/%/.test(x)), intern = /\(intern\)/i.test(wie[0] || '');
           return `<div class="va"><div class="wie"><b>${esc(c.titel)}</b>${wie.map(w => `<span>${fett(w)}</span>`).join('')}</div><div class="balk">${bal.map((x, i) => { const [a, b] = vorPunkt(x); return `<div class="${i ? 'c1' : intern ? 'c2' : 'c5'}" style="flex:${anteil(x)} 1 0"><b>${esc(a)}</b><span>${esc(b)}</span></div>`; }).join('')}</div></div>`; }).join('')}</div>
         ${pts[2] ? `<div class="kit c1">${fett(pts[2])}</div>` : '<span></span>'}${tz[1] ? `<div class="quelle">${esc(tz.slice(1).join(' '))}</div>` : ''}</div>`;
+    }
+    /* Zwei Kästen, so breit wie ihr Betrag; die Aufzählung steht im ersten */
+    case 'kostenkasten': {
+      const betrag = c => parseInt(String(c.titel || '').replace(/\D/g, ''), 10) || 1;
+      return `<div class="lay lay-kostenkasten">${k.text ? `<h2>${esc(zeilen(k.text)[0] || '')}</h2>` : ''}<div class="rahmen">${kt.slice(0, 2).map((c, i) => `<div class="kb ${i ? 'c1' : 'c2'}" style="flex:${betrag(c)} 1 0"><b>${esc(c.titel)}</b>${teileStrich(c.text).map(z => `<span>${esc(z)}</span>`).join('')}${!i && pts.length ? `<ul>${pts.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div></div>`;
     }
     case 'team': {
       return `<div class="lay lay-team" style="--n:${Math.max(pts.length, 1)}"><div class="leute">${pts.map(p => { const [n, r] = doppel(p), bild = (k.portraits || {})[n.trim()];
@@ -1393,7 +1408,7 @@ function notizFolien() {
     {key: 'ergebnis', wo: 'Abstimmung', titel: 'Ergebnis der Abstimmung', step: 0, abst: 2},
     ...D.kapitel.flatMap((k, i) => Array.from({length: teile(k)}, (_, t) => ({key: `kapitel-${i + 1}${t ? '-seite-' + (t + 1) : ''}`, wo: `Kapitel ${i + 1} von ${N}${teile(k) > 1 ? `, Seite ${t + 1}` : ''}`, titel: ein(k.titel), step: i + 1, teil: t}))),
     {key: 'schluss', wo: 'Schluss', titel: ein(D.finale.titel), step: N + 1, backup: 0},
-    ...D.backup.map((k, b) => ({key: `backup-${b + 1}`, wo: `Backup-Folie ${b + 1} von ${D.backup.length}`, titel: ein(k.titel), step: N + 1, backup: b + 1}))
+    ...D.backup.map((k, b) => ({key: k.notiz || `backup-${b + 1}`, wo: `Backup-Folie ${b + 1} von ${D.backup.length}`, titel: ein(k.titel), step: N + 1, backup: b + 1}))
   ];
 }
 function notizFolge(m) {

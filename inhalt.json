@@ -316,6 +316,37 @@
   },
   "backup": [
     {
+      "titel": "So setzt sich eine Kinderstadt zusammen",
+      "text": "Thesocialhub leitet und führt die Kinderstadt durch",
+      "punkte": [
+        "Bastel- und Gestaltungsmaterial",
+        "Werkzeuge und Hilfsmittel",
+        "Infrastruktur und Raumgestaltung",
+        "Verpflegung und Getränke",
+        "Öffentlichkeitsarbeit und Drucksachen",
+        "Pädagogisches Material",
+        "Sicherheit und Erste Hilfe",
+        "Entsorgung und Reinigung",
+        "Transportkosten",
+        "Dokumentation und Evaluation",
+        "Reserve / Unvorhergesehenes",
+        "Entschädigungskosten für Helfer:innen"
+      ],
+      "bild": "",
+      "karten": [
+        {
+          "titel": "CHF 37’250",
+          "text": "Durchführung vor Ort | (Personal, Projektkosten, Vor- und Nachbereitung)"
+        },
+        {
+          "titel": "CHF 12’750",
+          "text": "Kit, Geschäftsstelle"
+        }
+      ],
+      "layout": "kostenkasten",
+      "notiz": "backup-5"
+    },
+    {
       "titel": "Sach- und Materialsponsoring",
       "text": "Paket Grossstadt\nSach- und Materialsponsoring",
       "punkte": [
@@ -325,7 +356,8 @@
       ],
       "bild": "",
       "karten": [],
-      "layout": "paketbox"
+      "layout": "paketbox",
+      "notiz": "backup-1"
     },
     {
       "titel": "Das Kinderstadt-Kit: Alles für die eigenständige Durchführung",
@@ -342,7 +374,8 @@
       ],
       "bild": "",
       "karten": [],
-      "layout": "kacheln"
+      "layout": "kacheln",
+      "notiz": "backup-2"
     },
     {
       "titel": "Digitale Unterstützung",
@@ -357,7 +390,8 @@
       ],
       "bild": "",
       "karten": [],
-      "layout": "kaestchen"
+      "layout": "kaestchen",
+      "notiz": "backup-3"
     },
     {
       "titel": "Sicher für Kinder – und für ihre Daten",
@@ -378,32 +412,8 @@
           "text": "Check-in/Check-out und Erste Hilfe vor Ort | Werkzeuge nur unter Aufsicht, Fluchtwege immer frei | Kein Mobbing, keine Gewalt – Rückzugsort für Kinder"
         }
       ],
-      "layout": "punktspalten"
-    },
-    {
-      "titel": "So setzt sich eine Kinderstadt zusammen",
-      "text": "Pro Kinderstadt rechnen wir mit CHF 50’000. Petrol zeigt, was thesocialhub liefert, Sand, was Partner vor Ort liefern.\nGrundlage: Budgetvarianten Kinderstadt, Stand 19.11.2026 (5 Tage vor Ort). Richtwert CHF 50’000 pro Kinderstadt. GS = Geschäftsstelle.",
-      "punkte": [
-        "Intern: thesocialhub | Kit, Begleitung, Geschäftsstelle; in Variante 1 auch die Durchführung",
-        "Extern: Jugendarbeitsstelle, Schule, Partner | Durchführung vor Ort: Personal, Vorbereitung, Projektkosten",
-        "Das Kit von thesocialhub: Leitfaden · Rollen · Materiallisten · Checklisten · Sicherheitskonzept · Onboarding · KI & Datenschutz · pädagogische Unterlagen (geplant)"
-      ],
-      "bild": "",
-      "karten": [
-        {
-          "titel": "Variante 1",
-          "text": "Vor Ort: thesocialhub (2 Personen) (intern) | thesocialhub: Leitung, Team, Kit, Begleitung | CHF 37’250 · 74,5 % · Durchführung | CHF 12’750 · 25,5 % · Kit, GS"
-        },
-        {
-          "titel": "Variante 2",
-          "text": "Vor Ort: Jugendarbeitsstelle (extern) | thesocialhub: Kit, Begleitung | CHF 21’000 · 42,0 % · Durchführung | CHF 29’000 · 58,0 % · Kit, Begleitung, GS"
-        },
-        {
-          "titel": "Variante 3",
-          "text": "Vor Ort: Schule oder Partner vor Ort (extern) | thesocialhub: Kit, Begleitung | CHF 17’800 · 35,6 % · Durchführung | CHF 32’200 · 64,4 % · Kit, Begleitung, GS"
-        }
-      ],
-      "layout": "kosten"
+      "layout": "punktspalten",
+      "notiz": "backup-4"
     },
     {
       "titel": "Team & Kontakt",
@@ -420,7 +430,8 @@
         "Selina Merz": "bilder/team-selina-merz.jpg",
         "Simone Allenspach": "bilder/team-simone-allenspach.jpg",
         "Marco Steiner": "bilder/team-marco-steiner.jpg"
-      }
+      },
+      "notiz": "backup-6"
     }
   ],
   "abstimmung": {
