@@ -893,7 +893,8 @@ function folieInhalt(k) {
     ${okBild(k.bild) ? `<img class="bild" alt="" src="${esc(k.bild)}">` : ''}`;
 }
 /* Spalten über die ganze Breite; schmal wie die anderen Folien nur, wenn das grosse Haus sonst Text verdecken würde */
-const titelHTML = t => { const z = zeilen(t); return z.length > 1 ? `<h1 class="fest">${z.map(esc).join('\n')}</h1>` : `<h1>${esc(t)}</h1>`; };
+/* eineZeile: ohne festen Umbruch im Titel bleibt er auf einer Linie (Foto-Folien) */
+const titelHTML = (t, eineZeile) => { const z = zeilen(t); return z.length > 1 || eineZeile ? `<h1 class="fest">${z.map(esc).join('\n')}</h1>` : `<h1>${esc(t)}</h1>`; };
 function passeTitel() {
   const h = $('#panel h1.fest'); if (!h) return;
   h.style.fontSize = ''; let px = parseFloat(getComputedStyle(h).fontSize);
@@ -948,7 +949,7 @@ function renderPanel() {
     const paras = String(k.text || '').split(/\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
     const pts = (k.punkte || []).filter(Boolean);
     const kap = leinwandKapital(), lay = layoutHTML(k, teile(k) > 1 ? teil : null);
-    if (lay) { P.innerHTML = `${logo}${titelHTML(k.titel)}${lay}${foot}`; passeTitel(); passeBreite(); return; }
+    if (lay) { P.innerHTML = `${logo}${titelHTML(k.titel, k.layout === 'fotos')}${lay}${foot}`; passeTitel(); passeBreite(); return; }
     P.innerHTML = `${logo}${titelHTML(k.titel)}${paras}
       ${pts.length ? '<ul>' + pts.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}
       ${kartenHTML(Array.isArray(k.karten) ? k.karten.slice(0, 4) : [])}${fotosHTML(k)}
