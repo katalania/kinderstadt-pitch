@@ -206,6 +206,11 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 .lay-zeit ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(14px,1.6vw,30px);position:relative;align-content:start;padding-top:clamp(6px,2vh,30px)}
 .lay-zeit ol::before{content:"";position:absolute;left:clamp(30px,2.6vw,50px);right:16%;top:calc(clamp(6px,2vh,30px) + clamp(60px,5vw,96px)/2);height:3px;background:var(--teal)}
 .lay-zeit li i{display:block;width:clamp(60px,5vw,96px);aspect-ratio:1;border-radius:50%;position:relative;margin-bottom:14px}
+/* Ganze Breite, etwas grössere Schrift; die Texte beginnen auf gleicher Höhe, auch wenn ein Titel zweizeilig ist */
+.panel.kapitel.breit .lay-zeit{--hub:3vh;--fh:clamp(19px,1.6vw,32px);font-size:clamp(17.5px,1.42vw,28.5px);line-height:1.36;gap:clamp(6px,1.2vh,16px)}
+.panel.kapitel.breit .lay-zeit li i{margin-bottom:8px}
+.panel.kapitel.breit .lay-zeit ol{grid-template-rows:auto auto auto 1fr;row-gap:0}
+.panel.kapitel.breit .lay-zeit li{display:grid;grid-row:span 4;grid-template-rows:subgrid}
 .lay-zeit li .jahr{display:block;font-size:calc(var(--fh)*1.3);font-weight:700}
 .lay-zeit li b{display:block;font-size:var(--fh);margin:2px 0 8px}
 /* Pakete */
@@ -782,7 +787,7 @@ function layoutHTML(k, seite = null) {
       return `<div class="lay lay-liste" style="--n:${kt.length}">${kt.map((c, i) => `<div class="zeile"><i class="${['c1', 'c2', 'c6', 'c3'][i % 4]}">${i + 1}</i><b>${esc(c.titel)}</b><span>${esc(c.text)}</span></div>`).join('')}
         ${pts.length ? `<div class="unten">${pts.map((p, i) => { const [a, b] = doppel(p); return `<div class="${i % 2 ? 'c2' : 'c1'}"><b>${esc(a)}</b><span>${esc(b)}</span></div>`; }).join('')}</div>` : ''}</div>`;
     case 'zeitachse':
-      return `<div class="lay lay-zeit">${k.text ? `<p class="vision">${esc(k.text)}</p>` : '<span></span>'}<ol>${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel); return `<li><i class="${['c1', 'c2', 'c5'][i % 3]}"></i><span class="jahr">${esc(a)}</span><b>${esc(b)}</b>${esc(c.text)}</li>`; }).join('')}</ol></div>`;
+      return `<div class="lay lay-zeit">${k.text ? `<p class="vision">${esc(k.text)}</p>` : '<span></span>'}<ol>${kt.map((c, i) => { const [a, b] = vorPunkt(c.titel); return `<li><i class="${['c1', 'c2', 'c5'][i % 3]}"></i><span class="jahr">${esc(a)}</span><b>${esc(b)}</b><span>${esc(c.text)}</span></li>`; }).join('')}</ol></div>`;
     case 'pakete': {
       const tz = zeilen(k.text);
       return `<div class="lay lay-pakete" style="--n:${kt.length}">${kt.map(c => `<div class="kopf">${esc(c.titel)}</div>`).join('')}
@@ -814,7 +819,7 @@ function passeTitel() {
 }
 /* Oberkante der Hausformen im Haus-SVG; darüber ist Luft (das SVG ist für den höchsten Turm bemessen) */
 const HAUS_HOCH = {flach: 102, saege: 122, kuppel: 148, giebel: 156, wohnhaus: 180, turm: 215};
-const BREIT = '.lay-spalten, .lay-stufen, .lay-ablauf, .lay-fotos, .lay-kreise, .lay-matrix, .lay-liste';
+const BREIT = '.lay-spalten, .lay-stufen, .lay-ablauf, .lay-fotos, .lay-kreise, .lay-matrix, .lay-liste, .lay-zeit';
 function passeBreite() {
   const P = $('#panel'), lay = P.querySelector(BREIT); if (!lay) { P.classList.remove('breit'); return; }
   P.classList.add('breit');
@@ -824,7 +829,7 @@ function passeBreite() {
     if (fuss && lay.getBoundingClientRect().bottom > fuss.getBoundingClientRect().top - 12 || P.scrollHeight > P.clientHeight + 1) return false;
     if (!F) return true;
     const haus = {l: L.left + F.x - 8, r: L.left + F.x + F.w + 8, t: L.top + F.y + F.h * (215 - (HAUS_HOCH[(D.kapitel[step - 1] || {}).form || 'giebel'] || 215)) / 235 - 8, b: L.top + F.y + F.h + 60};
-    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab, .lay-ablauf li, .notiz p, figcaption, .schild, .kk > div, .lay-matrix li, .lay-matrix .q span, .achse-x span, .band > div, .zeile > span, .unten b, .unten span')) { const rg = document.createRange(); rg.selectNodeContents(el);
+    for (const el of lay.querySelectorAll('.sp > *, .kopf, .inhalt span, .lab, .lay-ablauf li, .notiz p, figcaption, .schild, .kk > div, .lay-matrix li, .lay-matrix .q span, .achse-x span, .band > div, .zeile > span, .unten b, .unten span, .vision, .lay-zeit li span')) { const rg = document.createRange(); rg.selectNodeContents(el);
       for (const z of rg.getClientRects()) if (z.left < haus.r && z.right > haus.l && z.top < haus.b && z.bottom > haus.t) return false; }
     return true;
   };
