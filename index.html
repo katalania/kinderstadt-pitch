@@ -117,7 +117,7 @@ h1,h2{font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 /* Titel und Text als Unterraster: Der Text beginnt in allen Spalten auf gleicher Höhe, auch wenn ein Titel zweizeilig ist */
 .lay-spalten .sp{display:grid;grid-row:span 2;grid-template-rows:subgrid}
 /* Spalten-Folien: Titel oben wie überall, Spalten nur so hoch wie der Text und über die ganze Breite (das Haus steht darunter) */
-.panel.kapitel.breit .lay{flex:0 0 auto;margin-right:calc(clamp(0px,1vw,16px) - var(--feat-w,0px))}
+.panel.kapitel.breit .lay{flex:0 0 auto;margin-top:calc(clamp(16px,2.2vh,32px) + 8vh*var(--tiefer,0));margin-right:calc(clamp(0px,1vw,16px) - var(--feat-w,0px))}
 .lay-spalten .sp{border-radius:8px;padding:clamp(18px,2.4vh,36px) clamp(16px,1.6vw,30px)}
 .lay-spalten .sp b{display:block;font-size:var(--fh);line-height:1.2;margin-bottom:clamp(12px,2vh,28px)}
 /* Stufen */
@@ -767,11 +767,19 @@ function folieInhalt(k) {
 function passeBreite() {
   const P = $('#panel'), lay = P.querySelector('.lay-spalten'); if (!lay) { P.classList.remove('breit'); return; }
   P.classList.add('breit');
+  const F = featRect(), L = $('#leinwand').getBoundingClientRect(), fuss = P.querySelector('footer');
   /* Das Haus darf die Kästchen überdecken, aber keinen Text: Zeilen der Texte gegen Haus und Namen prüfen */
-  const F = featRect(), L = $('#leinwand').getBoundingClientRect(); if (!F) return;
-  const haus = {l: L.left + F.x - 8, r: L.left + F.x + F.w + 8, t: L.top + F.y - 8, b: L.top + F.y + F.h + 60};
-  for (const el of lay.querySelectorAll('.sp > *')) { const rg = document.createRange(); rg.selectNodeContents(el);
-    for (const z of rg.getClientRects()) if (z.left < haus.r && z.right > haus.l && z.top < haus.b && z.bottom > haus.t) { P.classList.remove('breit'); return; } }
+  const passt = () => {
+    if (fuss && lay.getBoundingClientRect().bottom > fuss.getBoundingClientRect().top - 12 || P.scrollHeight > P.clientHeight + 1) return false;
+    if (!F) return true;
+    const haus = {l: L.left + F.x - 8, r: L.left + F.x + F.w + 8, t: L.top + F.y - 8, b: L.top + F.y + F.h + 60};
+    for (const el of lay.querySelectorAll('.sp > *')) { const rg = document.createRange(); rg.selectNodeContents(el);
+      for (const z of rg.getClientRects()) if (z.left < haus.r && z.right > haus.l && z.top < haus.b && z.bottom > haus.t) return false; }
+    return true;
+  };
+  /* Abstand unter dem Titel: so viel vom Wunschabstand, wie Platz ist */
+  for (const t of [1, .75, .5, .25, 0]) { lay.style.setProperty('--tiefer', t); if (passt()) return; }
+  P.classList.remove('breit');
 }
 addEventListener('resize', () => { if ($('#panel .lay-spalten')) passeBreite(); });
 function renderPanel() {
